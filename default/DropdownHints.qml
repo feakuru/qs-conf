@@ -94,6 +94,10 @@ PanelWindow {
     color: "transparent"
     mask: Region {}
 
+    ShellPrompt {
+        window: dropdownHints
+    }
+
     Item {
         id: keyHandler
         anchors.fill: parent

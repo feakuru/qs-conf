@@ -71,6 +71,10 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     color: AppConstants.solidBgColor
 
+    ShellPrompt {
+        window: wifiPasswordPrompt
+    }
+
     implicitWidth: 450
     // Rounded up: windows have whole-pixel sizes.
     implicitHeight: Math.max(1, Math.ceil(promptLayout.implicitHeight))

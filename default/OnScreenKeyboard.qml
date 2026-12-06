@@ -56,12 +56,164 @@ BarButton {
         });
     }
 
-    function setShown(shown: bool): void {
+    // The only place that shows or hides the keyboard. Unless `automatic`
+    // (auto-show, through setAutoShown), it's by hand, and that wins over
+    // auto-show: a keyboard shown by hand stays open when the field loses
+    // focus, and one hidden by hand while a field has focus stays hidden
+    // (see autoShowSuppressedAt).
+    function setShown(shown: bool, automatic: bool): void {
+        if (!automatic) {
+            oskContainer.autoShowSuppressedAt = !shown && oskContainer.fieldFocusedForHide() ? Date.now() : 0;
+        }
         oskWindow.visible = shown;
+        oskContainer.autoShown = automatic && shown;
+        oskContainer.autoHiddenAt = automatic && !shown ? Date.now() : 0;
         if (!shown) {
             oskContainer.menuOpen = false;
             oskContainer.editing = false;
         }
+    }
+
+    function setAutoShown(shown: bool): void {
+        oskContainer.setShown(shown, true);
+    }
+
+    // Shown, as far as the user can tell: also for a moment after auto-show
+    // hid it, which pressing the bar button can cause (see buttonPress).
+    function shownToUser(): bool {
+        return oskWindow.visible || Date.now() - oskContainer.autoHiddenAt < oskContainer.focusChurnMs;
+    }
+
+    // A text field has focus, or had it a moment ago.
+    function fieldRecentlyFocused(): bool {
+        let input = oskContainer.textInput;
+        return input !== null && (input.active || Date.now() - oskContainer.fieldLeftAt < oskContainer.focusChurnMs);
+    }
+
+    // The same, or a field had focus when the bar button's press began.
+    function fieldFocusedForHide(): bool {
+        return oskContainer.fieldRecentlyFocused() || (oskContainer.buttonPress !== null && oskContainer.buttonPress.fieldFocused);
+    }
+
+    // Pressing the bar button can take the focus away from the text field
+    // for a moment (seen with the shell's own prompts; the cause isn't
+    // known), so osk.input reports it lost and found again. Within this
+    // long, that counts as the button's doing, not the user's.
+    readonly property int focusChurnMs: 500
+    // While the bar button is pressed (and until its click, on release):
+    // whether the keyboard was shown and a field focused when the press
+    // began, i.e. before the focus churn. The click toggles from that.
+    property var buttonPress: null
+
+    // Auto-show (OskConfig.autoShowWhen): the keyboard shows itself while a
+    // text field has focus, and hides again once none has, if it showed
+    // itself. The daemon's osk.input says when; subscribing to it holds the
+    // seat's input method, so it's only subscribed while armed.
+    property bool autoShown: false
+    // When auto-show last hid the keyboard (Date.now()), 0 if it didn't or
+    // it was shown or hidden since.
+    property real autoHiddenAt: 0
+    // When it was hidden by hand while a field had focus, 0 if not: until
+    // osk.input says that no field has focus, at least focusChurnMs later,
+    // auto-show leaves it hidden. Showing it by hand ends this too.
+    property real autoShowSuppressedAt: 0
+    // When osk.input last said that a field lost focus.
+    property real fieldLeftAt: 0
+    // The physical keyboards attached (osk.keyboards), or null while that's
+    // unknown, which counts as attached.
+    property var physicalKeyboards: null
+    // The last osk.input payload, or null while not subscribed:
+    // DaemonTopic.latest would keep a stale one.
+    property var textInput: null
+    readonly property bool autoShowArmed: {
+        if (!Daemon.connected) {
+            return false;
+        }
+        switch (OskConfig.autoShowWhen) {
+        case "always":
+            return true;
+        case "no-keyboard":
+            return oskContainer.physicalKeyboards !== null && oskContainer.physicalKeyboards.length === 0;
+        default:
+            return false;
+        }
+    }
+    // Another input method (fcitx5, ibus, …) holds the seat.
+    readonly property bool autoShowUnavailable: oskContainer.autoShowArmed && oskContainer.textInput !== null && oskContainer.textInput.available === false
+
+    onAutoShowArmedChanged: {
+        if (!oskContainer.autoShowArmed) {
+            oskContainer.textInput = null;
+            oskContainer.autoShowSuppressedAt = 0;
+            if (oskContainer.autoShown) {
+                oskContainer.setAutoShown(false);
+            }
+        }
+    }
+
+    // Whether an osk.input payload calls for the keyboard.
+    function wantsKeyboard(payload): bool {
+        if (!payload.available || !payload.active || OskConfig.autoShowSkipPurposes.includes(payload.purpose)) {
+            return false;
+        }
+        // The field is in the prompt, and `window` is whatever had focus
+        // before it opened.
+        if (ShellPrompts.anyOpen) {
+            return ShellPrompts.oskAutoShowAllowed;
+        }
+        let window = payload.window;
+        if (!window) {
+            return true;
+        }
+        // A null age: the window was open before the subscription, so old.
+        if (typeof window.age_ms === "number" && window.age_ms < OskConfig.autoShowNewWindowDelayMs) {
+            return false;
+        }
+        return !OskConfig.autoShowSkipWindowClasses.includes(String(window.class ?? "").toLowerCase());
+    }
+
+    function handleTextInput(payload): void {
+        let now = Date.now();
+        if (!payload.active) {
+            if (oskContainer.textInput !== null && oskContainer.textInput.active) {
+                oskContainer.fieldLeftAt = now;
+            }
+            if (oskContainer.autoShowSuppressedAt > 0 && now - oskContainer.autoShowSuppressedAt >= oskContainer.focusChurnMs) {
+                oskContainer.autoShowSuppressedAt = 0;
+            }
+        }
+        oskContainer.textInput = payload;
+        // Hidden by hand: nothing to show, and nothing auto-shown to hide.
+        if (oskContainer.autoShowSuppressedAt > 0) {
+            return;
+        }
+        if (oskContainer.wantsKeyboard(payload)) {
+            // Opened by hand, it's left as it is.
+            if (!oskWindow.visible) {
+                oskContainer.setAutoShown(true);
+            }
+        } else if (oskContainer.autoShown) {
+            oskContainer.setAutoShown(false);
+        }
+    }
+
+    DaemonTopic {
+        id: keyboardsTopic
+        topic: "osk.keyboards"
+        active: OskConfig.autoShowWhen === "no-keyboard"
+        onData: payload => oskContainer.physicalKeyboards = payload.physical ?? null
+        onActiveChanged: {
+            if (!keyboardsTopic.active) {
+                oskContainer.physicalKeyboards = null;
+            }
+        }
+    }
+
+    DaemonTopic {
+        id: textInputTopic
+        topic: "osk.input"
+        active: oskContainer.autoShowArmed
+        onData: payload => oskContainer.handleTextInput(payload)
     }
 
     Connections {
@@ -70,17 +222,32 @@ BarButton {
         function onConnectedChanged() {
             if (Daemon.connected) {
                 oskContainer.requestLayout();
+            } else {
+                // Unknown until the daemon is back and says again.
+                oskContainer.physicalKeyboards = null;
             }
         }
     }
 
-    onClicked: oskContainer.setShown(!oskWindow.visible)
+    onPressed: {
+        oskContainer.buttonPress = {
+            shown: oskContainer.shownToUser(),
+            fieldFocused: oskContainer.fieldRecentlyFocused()
+        };
+    }
+    onClicked: {
+        let shown = oskContainer.buttonPress !== null ? oskContainer.buttonPress.shown : oskContainer.shownToUser();
+        oskContainer.setShown(!shown, false);
+    }
+    // Later, so that the click (emitted right after the release, if the
+    // press ends on the button) still sees it.
+    onReleased: Qt.callLater(() => oskContainer.buttonPress = null)
 
     IpcHandler {
         target: "osk"
 
         function toggle(): void {
-            oskContainer.setShown(!oskWindow.visible);
+            oskContainer.setShown(!oskContainer.shownToUser(), false);
         }
     }
 
@@ -306,6 +473,7 @@ BarButton {
 
             OskMenu {
                 id: oskMenu
+                autoShowUnavailable: oskContainer.autoShowUnavailable
 
                 readonly property real fitScale: Math.min(1, (oskWindow.width - 8) / implicitWidth, (oskWindow.height - 8) / implicitHeight)
                 readonly property real shownWidth: implicitWidth * fitScale
@@ -343,7 +511,7 @@ BarButton {
                     oskContainer.menuOpen = false;
                     oskContainer.editing = true;
                 }
-                onHideRequested: oskContainer.setShown(false)
+                onHideRequested: oskContainer.setShown(false, false)
             }
         }
     }

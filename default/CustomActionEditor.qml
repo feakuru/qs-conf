@@ -193,6 +193,10 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     color: AppConstants.solidBgColor
 
+    ShellPrompt {
+        window: actionEditor
+    }
+
     implicitWidth: 480
     // Rounded up: windows have whole-pixel sizes.
     implicitHeight: Math.max(1, Math.ceil(editorLayout.implicitHeight))

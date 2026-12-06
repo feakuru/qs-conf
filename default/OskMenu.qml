@@ -4,11 +4,14 @@ import QtQuick
 //   [Float] [Top] [Bottom]        where the keyboard is (OskState.mode)
 //   [Move / resize] [Hide]
 //   [mute] [-] ████░░░░ 40% [+]   key sound volume
+//   ⚠ Auto-show unavailable …     while another input method holds the seat
 Rectangle {
     id: oskMenu
 
     signal editRequested
     signal hideRequested
+
+    property bool autoShowUnavailable: false
 
     readonly property int padding: 10
     readonly property int spacing: 6
@@ -153,6 +156,30 @@ Rectangle {
                 iconName: "plus"
                 enabledAction: oskMenu.volumePercent < 100
                 action: () => OskState.setVolume((oskMenu.volumePercent + oskMenu.volumeStep) / 100)
+            }
+        }
+
+        Row {
+            visible: oskMenu.autoShowUnavailable
+            spacing: oskMenu.spacing
+
+            RecoloredIcon {
+                id: unavailableIcon
+                anchors.verticalCenter: parent.verticalCenter
+                iconWidth: 16
+                iconHeight: 16
+                source: Qt.resolvedUrl("assets/icons/fontawesome/solid/triangle-exclamation.svg")
+                iconColor: AppConstants.mutedIconColor
+            }
+
+            StyledText {
+                anchors.centerIn: undefined
+                anchors.verticalCenter: parent.verticalCenter
+                width: oskMenu.rowWidth - unavailableIcon.width - oskMenu.spacing
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignLeft
+                font.pixelSize: 12
+                text: "Auto-show unavailable (another input method is running)"
             }
         }
     }

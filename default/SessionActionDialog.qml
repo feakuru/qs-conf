@@ -82,6 +82,10 @@ PanelWindow {
     surfaceFormat.opaque: false
     color: AppConstants.dialogScrimColor
 
+    ShellPrompt {
+        window: sessionActionDialog
+    }
+
     Item {
         id: keyHandler
         anchors.fill: parent

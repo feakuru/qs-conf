@@ -7,6 +7,10 @@ Rectangle {
     id: barButton
 
     signal clicked(var mouse)
+    // When the press that may end in `clicked` begins and ends (`released`
+    // comes right before `clicked`, also when the press ends outside).
+    signal pressed(var mouse)
+    signal released(var mouse)
     // Only emitted if handlesPressAndHold is set; otherwise a long press still
     // ends in a normal click.
     signal pressAndHold(var mouse)
@@ -100,6 +104,8 @@ Rectangle {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         hoverEnabled: true
+        onPressed: mouse => barButton.pressed(mouse)
+        onReleased: mouse => barButton.released(mouse)
         onClicked: mouse => barButton.clicked(mouse)
         // An accepted press-and-hold suppresses the click on release.
         onPressAndHold: mouse => {

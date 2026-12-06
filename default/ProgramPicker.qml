@@ -126,6 +126,13 @@ BarButton {
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
         color: AppConstants.solidBgColor
 
+        // It's made to be used by touch without a keyboard: the on-screen
+        // keyboard would only cover it.
+        ShellPrompt {
+            window: launcherWindow
+            oskAutoShow: false
+        }
+
         anchors {
             bottom: true
             left: true

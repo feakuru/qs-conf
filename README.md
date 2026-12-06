@@ -34,7 +34,8 @@ The keyboard is toggled from its bar button or with `qs ipc call osk toggle`. Th
 - Float / Top / Bottom: float it anywhere, or pin it to the top or bottom of the screen (pinned, windows make room for it);
 - Move / resize: drag it around, or drag the handle to resize it;
 - Hide;
-- the key sound volume and mute.
+- the key sound volume and mute;
+- a note when auto-show (below) is unavailable.
 
 These choices are saved in Quickshell's state directory. Options that are only set by hand go in `osk.json` at the root of this repository (gitignored, created with the defaults on first start, reloaded on save):
 
@@ -42,8 +43,25 @@ These choices are saved in Quickshell's state directory. Options that are only s
 {
     "menuButton": {
         "position": "top-left"
+    },
+    "autoShow": {
+        "when": "no-keyboard",
+        "skipPurposes": [],
+        "skipWindowClasses": [],
+        "newWindowDelayMs": 500
     }
 }
 ```
 
-`menuButton.position` is one of `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`.
+- `menuButton.position` is one of `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`.
+- `autoShow.when`: when the keyboard shows itself while a text field has focus: `off`, `no-keyboard` (only while no physical keyboard is attached, e.g. a tablet with its keyboard cover detached) or `always`. It hides again once no field has focus, but only if it showed itself: a keyboard opened by hand stays open. Hidden by hand while a field has focus, it stays hidden until no field has focus any more (moving straight to another field doesn't count).
+- `autoShow.skipPurposes`: text fields of these purposes never show it, e.g. `["terminal"]` (a focused terminal counts as a text field for as long as it has focus). Any of `normal`, `alpha`, `digits`, `number`, `phone`, `url`, `email`, `name`, `password`, `pin`, `date`, `time`, `datetime`, `terminal`.
+- `autoShow.skipWindowClasses`: nor do text fields in windows of these classes (as `hyprctl clients` shows them, compared without case), e.g. `["org.telegram.desktop", "slack"]`.
+- `autoShow.newWindowDelayMs`: nor do text fields that get focus within this many milliseconds of their window opening (`0` turns this off). Chat apps focus their message box as soon as they open (Telegram after about 0.5 s, Slack after about 3 s); longer delays than the default get in the way of fields focused on purpose soon after opening, so leave slow apps out by class instead.
+
+The window checks don't apply to the shell's own prompts (the action editor, the Wi-Fi password and notification reply prompts, …): their fields always show the keyboard, except the program picker's search field, which never does, since the picker is made to be used by touch.
+
+Auto-show learns about focused text fields through the daemon's `osk.input`, which makes the daemon the seat's input method while auto-show could fire. Known limits:
+- There is one input method per seat: while fcitx5, ibus or similar runs, auto-show is unavailable (the keyboard's menu says so).
+- Chromium and Electron apps only report text fields with `--enable-wayland-ime` (newer Chromium may also want `--wayland-text-input-version=3`); XWayland apps never do.
+- Tapping a field that already has focus doesn't trigger it again: if the keyboard is hidden by hand while a field has focus, it stays hidden until focus moves away and back.
