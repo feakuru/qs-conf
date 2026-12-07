@@ -138,25 +138,18 @@ BarButton {
             left: true
         }
 
-        // The height of the first view (the category list) is kept while
-        // searching or browsing, so the launcher doesn't jump around.
-        property real lockedHeight: 0
-        // Rounded up: windows have whole-pixel sizes, and rounding down would
-        // make the entries overflow by a fraction and show the scrollbar.
-        readonly property real naturalHeight: Math.min(Math.ceil(launcherLayout.implicitHeight), (screen ? screen.height : 1080) * 0.8)
+        // The sizes inside are designed for the minimum width and grow with
+        // the window, so wider screens get proportionally larger rows and text.
+        readonly property int minimumWidth: 1200
+        readonly property int minimumHeight: 600
+        readonly property real uiScale: implicitWidth / minimumWidth
 
-        implicitWidth: 1200
-        implicitHeight: lockedHeight > 0 ? lockedHeight : Math.max(1, naturalHeight)
-
-        onVisibleChanged: {
-            if (visible && lockedHeight === 0) {
-                Qt.callLater(() => {
-                    if (entriesGrid.implicitHeight > 0) {
-                        launcherWindow.lockedHeight = launcherWindow.naturalHeight;
-                    }
-                });
-            }
+        function scaled(size) {
+            return Math.round(size * uiScale);
         }
+
+        implicitWidth: Math.round(Math.max(minimumWidth, (screen ? screen.width : 1920) * 0.6))
+        implicitHeight: Math.round(Math.max(minimumHeight, (screen ? screen.height : 1080) * 0.8))
 
         ColumnLayout {
             id: launcherLayout
@@ -186,9 +179,10 @@ BarButton {
                     rowSpacing: 0
 
                     DropdownMenuItem {
-                        Layout.margins: 1
+                        Layout.margins: launcherWindow.scaled(1)
+                        Layout.minimumHeight: launcherWindow.scaled(42)
                         showSeparator: false
-                        border.width: 2
+                        border.width: launcherWindow.scaled(2)
                         border.color: AppConstants.indicatorBorderColor
                         visible: programPicker.currentCategory.length > 0
                         action: () => {
@@ -196,7 +190,7 @@ BarButton {
                         }
 
                         StyledText {
-                            font.pixelSize: 16
+                            font.pixelSize: launcherWindow.scaled(16)
                             text: "< back"
                         }
                     }
@@ -206,10 +200,11 @@ BarButton {
                         model: programPicker.displayedEntries
                         delegate: DropdownMenuItem {
                             readonly property bool isFocused: index == programPicker.focusedIdx
-                            Layout.margins: 1
+                            Layout.margins: launcherWindow.scaled(1)
+                            Layout.minimumHeight: launcherWindow.scaled(42)
                             showSeparator: false
-                            radius: 4
-                            border.width: isFocused ? 3 : 0
+                            radius: launcherWindow.scaled(4)
+                            border.width: isFocused ? launcherWindow.scaled(3) : 0
                             border.color: AppConstants.indicatorOnColor
                             action: () => programPicker.activate(modelData)
 
@@ -218,14 +213,14 @@ BarButton {
 
                                 Item {
                                     Layout.fillHeight: true
-                                    Layout.preferredWidth: 48
+                                    Layout.preferredWidth: launcherWindow.scaled(48)
                                     visible: typeof modelData != "string"
 
                                     // Programs without a usable icon get a terminal or a
                                     // muted question mark, so all names line up.
                                     AppIcon {
                                         anchors.centerIn: parent
-                                        size: 32
+                                        size: launcherWindow.scaled(32)
                                         iconName: modelData.icon ?? ""
                                         fallbackIconName: modelData.runInTerminal ? "terminal" : "circle-question"
                                         fallbackColor: modelData.runInTerminal ? AppConstants.iconColor : AppConstants.mutedIconColor
@@ -237,7 +232,7 @@ BarButton {
                                     Layout.fillHeight: true
 
                                     StyledText {
-                                        font.pixelSize: 16
+                                        font.pixelSize: launcherWindow.scaled(16)
                                         text: {
                                             let name = typeof modelData == "string" ? `> ${modelData}` : modelData.name;
                                             name.slice(0, 22) + (name.length > 22 ? "…" : "");
@@ -252,13 +247,14 @@ BarButton {
 
             Separator {
                 vertical: false
-                thickness: 1
+                thickness: launcherWindow.scaled(1)
                 Layout.fillWidth: true
             }
 
             DropdownMenuItem {
                 id: searchItem
-                implicitHeight: 42
+                implicitHeight: launcherWindow.scaled(42)
+                Layout.minimumHeight: launcherWindow.scaled(42)
                 showSeparator: false
                 Keys.onEscapePressed: {
                     programPicker.closeLauncher();
@@ -267,8 +263,8 @@ BarButton {
                 TextField {
                     id: searchField
                     anchors.fill: parent
-                    anchors.margins: 5
-                    font.pixelSize: 18
+                    anchors.margins: launcherWindow.scaled(5)
+                    font.pixelSize: launcherWindow.scaled(18)
                     font.family: AppConstants.defaultFont
                     placeholderText: "Search programs or choose category"
                     onTextChanged: {
