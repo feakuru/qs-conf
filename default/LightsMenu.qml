@@ -159,6 +159,7 @@ DropdownMenu {
         ToggleMenuItem {
             text: Lights.power ? "Lights on" : "Lights off"
             checked: Lights.power
+            navKey: "p"
             toggle: () => Lights.setPower(!Lights.power)
         },
         SliderMenuItem {

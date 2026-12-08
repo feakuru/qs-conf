@@ -207,6 +207,7 @@ DropdownMenu {
                 iconNames: ["power-off"]
                 iconColor: bluetoothIndicator.adapterEnabled ? AppConstants.bluetoothColor : AppConstants.mutedIconColor
                 textPixelSize: 15
+                navKey: "p"
                 action: () => bluetoothIndicator.toggleAdapter()
                 text: {
                     let adapter = bluetoothIndicator.adapter;
@@ -242,6 +243,7 @@ DropdownMenu {
                 iconColor: bluetoothIndicator.adapterDiscovering ? AppConstants.bluetoothColor : AppConstants.iconColor
                 text: bluetoothIndicator.adapterDiscovering ? "searching…" : "find devices"
                 textPixelSize: 15
+                navKey: "f"
                 action: () => bluetoothIndicator.toggleDiscovery()
             }
         },

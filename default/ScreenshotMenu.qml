@@ -15,6 +15,7 @@ DropdownMenu {
             iconNames: ["desktop"]
             text: "Whole screen"
             textPixelSize: 17
+            navKey: "s"
             action: () => {
                 screenshotMenu.closeMenu();
                 Screenshots.captureScreen(AppConstants.primaryScreen);
@@ -24,6 +25,7 @@ DropdownMenu {
             iconNames: ["crop-simple"]
             text: "Region"
             textPixelSize: 17
+            navKey: "r"
             action: () => {
                 screenshotMenu.closeMenu();
                 Screenshots.captureRegion();

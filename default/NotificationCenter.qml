@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 
 // The session's notification server. Notifications stay in the notification
@@ -212,6 +213,28 @@ Singleton {
     function dismissAll() {
         for (let notification of notificationCenter.notifications.slice()) {
             notification.dismiss();
+        }
+    }
+
+    // Lets the newest toast or the focused notification in the area be
+    // activated with a keyboard shortcut, e.g. a Hyprland bind:
+    //   qs ipc call notifications activate
+    IpcHandler {
+        target: "notifications"
+
+        function activate(): void {
+            let toasts = notificationCenter.toasts;
+            if (toasts.length > 0) {
+                notificationCenter.activateToast(toasts[toasts.length - 1]);
+                return;
+            }
+            if (notificationCenter.areaOpen && notificationCenter.focusedId >= 0) {
+                let notification = notificationCenter.notifications.find(n => n.id === notificationCenter.focusedId) ?? null;
+                let defaultAction = notification ? notification.actions.find(a => a.identifier === "default") ?? null : null;
+                if (defaultAction) {
+                    defaultAction.invoke();
+                }
+            }
         }
     }
 

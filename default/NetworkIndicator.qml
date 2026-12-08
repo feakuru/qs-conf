@@ -265,6 +265,7 @@ DropdownMenu {
         },
         DropdownMenuItem {
             visible: netIndicator.wifiAvailable
+            navKey: "w"
             action: () => {
                 if (Networking.wifiHardwareEnabled) {
                     Networking.wifiEnabled = !Networking.wifiEnabled;
@@ -286,6 +287,7 @@ DropdownMenu {
                 anchors.verticalCenter: parent.verticalCenter
                 iconName: "arrows-rotate"
                 highlighted: netIndicator.wifiRescanning
+                navKey: "r"
                 action: () => netIndicator.rescanWifi()
             }
         },

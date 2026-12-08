@@ -16,6 +16,8 @@ DropdownMenuItem {
             toggleMenuItem.toggle();
         }
     }
+    // Always has an action; only reachable while the option applies.
+    navigable: toggleMenuItem.actionable && toggleMenuItem.available && toggleMenuItem.enabled
 
     RecoloredIcon {
         id: switchIcon

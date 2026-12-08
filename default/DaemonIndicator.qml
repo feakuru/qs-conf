@@ -64,6 +64,7 @@ DropdownMenu {
         UsageMenuItem {
             visible: Daemon.connected
             label: "Ping"
+            navKey: "p"
             valueText: daemonIndicator.pingResult !== "" ? daemonIndicator.pingResult : "click to ping"
             action: () => {
                 daemonIndicator.pingResult = "…";

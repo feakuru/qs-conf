@@ -8,7 +8,16 @@ Rectangle {
     property bool highlighted: false
     property bool enabledAction: true
     property color activeIconColor: AppConstants.indicatorOnColor
-    property var action: () => {}
+    // null for buttons that do nothing; they are skipped by keyboard
+    // navigation and don't take clicks.
+    property var action: null
+    // Whether the button has an action at all, even while disabled. Keys are
+    // assigned from this, so that enablement changing doesn't move the letters.
+    readonly property bool actionable: action !== null
+    // Whether the keyboard can reach this button, and its letter mnemonic ("" if
+    // it has no fixed one; an auto-assigned letter activates it instead).
+    property bool navigable: actionable && enabled && enabledAction
+    property string navKey: ""
 
     implicitWidth: 30
     implicitHeight: 30
@@ -39,11 +48,11 @@ Rectangle {
     MouseArea {
         id: windowActionButtonMouseArea
         anchors.fill: parent
+        enabled: windowActionButton.enabledAction && windowActionButton.action !== null
         onClicked: mouseEvent => {
-            if (!windowActionButton.enabledAction) {
-                return;
-            }
             windowActionButton.action(mouseEvent);
         }
     }
+
+    NavFocusFrame {}
 }

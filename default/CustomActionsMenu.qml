@@ -102,6 +102,7 @@ DropdownMenu {
             iconNames: ["plus"]
             text: "Add action"
             textPixelSize: 15
+            navKey: "a"
             action: () => customActionsMenu.edit(-1)
         }
     ]

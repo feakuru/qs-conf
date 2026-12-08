@@ -30,8 +30,14 @@ BarButton {
     readonly property alias menuVisible: dropdownPopup.visible
     property int closeOnLeaveDelay: 600
     property bool toggleOnClick: true
-    // Whether DropdownHints gives this menu a key label.
+    // Whether DropdownHints gives this menu a letter key label.
     property bool showsHint: true
+    // Whether DropdownHints gives this menu a digit key label instead (the
+    // window pills: their number changes with the windows, which would shift
+    // the letters of all the menus to their right).
+    property bool showsDigitHint: false
+    // The ancestor of all menu content, for MenuNavigation to walk.
+    readonly property alias navRoot: dropdownMenuBody
 
     function openMenu() {
         dropdown.pointerVisitedMenu = false;
@@ -40,6 +46,11 @@ BarButton {
     }
 
     function closeMenu() {
+        // Mouse-leave, another menu opening and prompts taking Dropdowns.current
+        // all end keyboard navigation of this menu.
+        if (Dropdowns.navMenu === dropdown) {
+            MenuNavigation.stop();
+        }
         closeOnLeaveTimer.stop();
         dropdown.touchUsed = false;
         dropdownPopup.visible = false;
@@ -62,24 +73,38 @@ BarButton {
         }
     }
 
-    // Index of this menu's key in Dropdowns.hintKeys, or -1 if no key label is
-    // shown.
-    readonly property int hintIndex: Dropdowns.hintedMenus.indexOf(dropdown)
+    // This menu's key label: its letter from Dropdowns.hintedMenus or its digit
+    // from Dropdowns.digitHintedMenus, or "" while no label is shown.
+    readonly property string hintKey: {
+        let index = Dropdowns.hintedMenus.indexOf(dropdown);
+        if (index >= 0 && index < Dropdowns.hintKeys.length) {
+            return Dropdowns.hintKeys.charAt(index);
+        }
+        index = Dropdowns.digitHintedMenus.indexOf(dropdown);
+        if (index >= 0 && index < Dropdowns.digitHintKeys.length) {
+            return Dropdowns.digitHintKeys.charAt(index);
+        }
+        return "";
+    }
 
     Component.onCompleted: Dropdowns.menus = Dropdowns.menus.concat([dropdown])
     Component.onDestruction: {
         // E.g. a window's menu, when the window closes while it's open.
+        if (Dropdowns.navMenu === dropdown) {
+            MenuNavigation.stop();
+        }
         if (Dropdowns.current === dropdown) {
             Dropdowns.current = null;
         }
         Dropdowns.menus = Dropdowns.menus.filter(menu => menu !== dropdown);
         Dropdowns.hintedMenus = Dropdowns.hintedMenus.filter(menu => menu !== dropdown);
+        Dropdowns.digitHintedMenus = Dropdowns.digitHintedMenus.filter(menu => menu !== dropdown);
     }
 
     Rectangle {
         anchors.centerIn: parent
         z: 1
-        visible: dropdown.hintIndex >= 0
+        visible: dropdown.hintKey !== ""
         width: Math.max(height, hintText.implicitWidth + 10)
         height: hintText.implicitHeight + 4
         radius: 4
@@ -91,7 +116,7 @@ BarButton {
             id: hintText
             font.pixelSize: 18
             font.bold: true
-            text: dropdown.hintIndex >= 0 ? Dropdowns.hintKeys.charAt(dropdown.hintIndex).toUpperCase() : ""
+            text: dropdown.hintKey.toUpperCase()
         }
     }
 

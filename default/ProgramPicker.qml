@@ -148,7 +148,7 @@ BarButton {
             return Math.round(size * uiScale);
         }
 
-        implicitWidth: Math.round(Math.max(minimumWidth, (screen ? screen.width : 1920) * 0.6))
+        implicitWidth: Math.round(Math.max(minimumWidth, (screen ? screen.width : 1920) * 0.8))
         implicitHeight: Math.round(Math.max(minimumHeight, (screen ? screen.height : 1080) * 0.8))
 
         ColumnLayout {

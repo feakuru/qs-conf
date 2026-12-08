@@ -152,24 +152,29 @@ DropdownMenu {
                 iconNames: ["lock"]
                 text: "lock"
                 textPixelSize: 15
+                // "l" moves the focus right; the second letter stands in.
+                navKey: "c"
                 action: () => powerIndicator.lockSession()
             }
             IconMenuItem {
                 iconNames: ["right-from-bracket"]
                 text: "log out"
                 textPixelSize: 15
+                navKey: "o"
                 action: () => powerIndicator.askSessionAction(powerIndicator.logoutAction)
             }
             IconMenuItem {
                 iconNames: ["arrows-rotate"]
                 text: "restart"
                 textPixelSize: 15
+                navKey: "r"
                 action: () => powerIndicator.askSessionAction(powerIndicator.restartAction)
             }
             IconMenuItem {
                 iconNames: ["power-off"]
                 text: "shutdown"
                 textPixelSize: 15
+                navKey: "s"
                 action: () => powerIndicator.askSessionAction(powerIndicator.powerOffAction)
             }
         },
@@ -193,6 +198,7 @@ DropdownMenu {
                 iconNames: [ThemeMode.isDark ? "moon" : "sun"]
                 text: ThemeMode.isDark ? "dark" : "light"
                 textPixelSize: 15
+                navKey: "t"
                 action: () => {
                     ThemeMode.toggle();
                 }
@@ -211,6 +217,7 @@ DropdownMenu {
                 badgeIconName: AutoRotate.enabled ? "" : "lock"
                 text: AutoRotate.enabled ? "autorotate on" : "autorotate off"
                 textPixelSize: 15
+                navKey: "a"
                 action: () => {
                     AutoRotate.toggle();
                 }

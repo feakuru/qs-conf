@@ -27,7 +27,20 @@ Item {
         return characters.slice(0, windowControls.maxTitleLength).join("") + "…";
     }
 
+    // Scrolls the pills so that `pill` is in view, e.g. before its menu opens
+    // (the popup is anchored to it, and it can be scrolled off).
+    function revealPill(pill) {
+        let left = pill.x;
+        let right = pill.x + pill.width;
+        if (left < windowPillsFlickable.contentX) {
+            windowPillsFlickable.contentX = left;
+        } else if (right > windowPillsFlickable.contentX + windowPillsFlickable.width) {
+            windowPillsFlickable.contentX = right - windowPillsFlickable.width;
+        }
+    }
+
     Flickable {
+        id: windowPillsFlickable
         anchors.fill: parent
         anchors.rightMargin: 5
         clip: true
@@ -99,8 +112,10 @@ Item {
                     handlesPressAndHold: true
                     pressAndHoldInterval: 300
                     // Their number changes with the windows, which would shift
-                    // the keys of all the menus to their right.
+                    // the keys of all the menus to their right, so they get
+                    // digits.
                     showsHint: false
+                    showsDigitHint: true
 
                     onClicked: mouse => {
                         if (mouse.button === Qt.RightButton) {
@@ -111,9 +126,34 @@ Item {
                         WindowActions.focusWindow(windowPill.modelData);
                     }
                     onPressAndHold: windowPill.openMenu()
+                    onMenuVisibleChanged: {
+                        if (menuVisible) {
+                            windowControls.revealPill(windowPill);
+                        }
+                    }
 
                     menuWidth: 220
                     menuContent: [
+                        // The pill only shows a shortened title.
+                        DropdownMenuItem {
+                            Layout.preferredHeight: Math.max(42, windowTitleText.implicitHeight + 24)
+
+                            StyledText {
+                                id: windowTitleText
+                                anchors.centerIn: undefined
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 12
+                                horizontalAlignment: Text.AlignLeft
+                                font.pixelSize: 16
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                                maximumLineCount: 3
+                                elide: Text.ElideRight
+                                text: windowPill.windowTitle
+                            }
+                        },
                         DropdownMenuHeader {
                             text: "Move to workspace"
                         },
@@ -129,6 +169,7 @@ Item {
                                 iconNames: ["arrow-left"]
                                 text: enabled ? `${windowControls.workspaceId - 1}` : ""
                                 textPixelSize: 17
+                                navKey: "p"
                                 action: () => {
                                     windowPill.closeMenu();
                                     WindowActions.moveWindowToWorkspace(windowPill.modelData, windowControls.workspaceId - 1);
@@ -138,6 +179,7 @@ Item {
                                 iconNames: ["arrow-right"]
                                 text: `${windowControls.workspaceId + 1}`
                                 textPixelSize: 17
+                                navKey: "n"
                                 action: () => {
                                     windowPill.closeMenu();
                                     WindowActions.moveWindowToWorkspace(windowPill.modelData, windowControls.workspaceId + 1);
@@ -153,12 +195,14 @@ Item {
                             iconNames: [windowPill.isFloating ? "window-restore" : "table-columns"]
                             text: windowPill.isFloating ? "floating" : "tiled"
                             textPixelSize: 17
+                            navKey: "f"
                             action: () => WindowActions.toggleWindowFloating(windowPill.modelData)
                         },
                         IconMenuItem {
                             iconNames: ["camera"]
                             text: "screenshot"
                             textPixelSize: 17
+                            navKey: "s"
                             action: () => {
                                 windowPill.closeMenu();
                                 Screenshots.captureWindow(windowPill.modelData);

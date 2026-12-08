@@ -23,6 +23,9 @@ DropdownMenuItem {
     property string extraButtonIcon: ""
     property bool extraButtonHighlighted: false
     property var extraButtonAction: () => {}
+    // Mnemonics for the mute and extra buttons (see MenuNavigation).
+    property string muteNavKey: ""
+    property string extraNavKey: ""
 
     readonly property var nodeAudio: node ? node.audio : null
     readonly property bool muted: nodeAudio ? nodeAudio.muted : false
@@ -74,6 +77,7 @@ DropdownMenuItem {
         }
         highlighted: volumeItem.muted
         activeIconColor: AppConstants.dangerColor
+        navKey: volumeItem.muteNavKey
         action: () => volumeItem.toggleMute()
     }
 
@@ -175,6 +179,7 @@ DropdownMenuItem {
         anchors.verticalCenter: parent.verticalCenter
         iconName: volumeItem.extraButtonIcon
         highlighted: volumeItem.extraButtonHighlighted
+        navKey: volumeItem.extraNavKey
         action: () => volumeItem.extraButtonAction()
     }
 

@@ -104,6 +104,8 @@ DropdownMenu {
             label: volumeIndicator.sink ? volumeIndicator.nodeName(volumeIndicator.sink) : ""
             labelElide: Text.ElideMiddle
             monitorPeaks: volumeIndicator.menuVisible
+            muteNavKey: "m"
+            extraNavKey: "o"
             extraButtonIcon: volumeIndicator.outputDevices.length > 1 ? "right-left" : ""
             extraButtonHighlighted: volumeIndicator.outputDevicesExpanded
             extraButtonAction: () => {
@@ -148,6 +150,8 @@ DropdownMenu {
             labelElide: Text.ElideMiddle
             isInput: true
             monitorPeaks: volumeIndicator.menuVisible
+            muteNavKey: "n"
+            extraNavKey: "i"
             extraButtonIcon: volumeIndicator.inputDevices.length > 1 ? "right-left" : ""
             extraButtonHighlighted: volumeIndicator.inputDevicesExpanded
             extraButtonAction: () => {
