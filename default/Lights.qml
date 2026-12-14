@@ -25,7 +25,8 @@ Singleton {
     readonly property int brightness: payload?.brightness ?? 0
     // [{id, kind, name, effects: [{name, colors}], zones: [{id, name, leds, setting}]}]
     readonly property var devices: available ? payload.devices : []
-    readonly property var zoneIds: devices.flatMap(device => device.zones.map(zone => zone.id))
+    // QML's JavaScript engine has no Array.prototype.flatMap.
+    readonly property var zoneIds: [].concat(...devices.map(device => device.zones.map(zone => zone.id)))
     // The last failed call's error, cleared by the next successful one.
     property string lastError: ""
 
@@ -56,15 +57,15 @@ Singleton {
         return lights.animatedEffects.includes(effect);
     }
 
-    function device(deviceId: string) {
+    function device(deviceId: string): var {
         return lights.devices.find(device => device.id === deviceId) ?? null;
     }
 
-    function deviceOf(zoneId: string) {
+    function deviceOf(zoneId: string): var {
         return lights.devices.find(device => device.zones.some(zone => zone.id === zoneId)) ?? null;
     }
 
-    function zone(zoneId: string) {
+    function zone(zoneId: string): var {
         for (let device of lights.devices) {
             let zone = device.zones.find(zone => zone.id === zoneId);
             if (zone) {
@@ -137,7 +138,7 @@ Singleton {
         }, lights.report("lights.identify"));
     }
 
-    function report(method: string) {
+    function report(method: string): var {
         return (result, error) => {
             if (error !== undefined) {
                 console.warn(`Lights: ${method} failed:`, error);
