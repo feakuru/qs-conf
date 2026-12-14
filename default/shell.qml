@@ -18,10 +18,16 @@ Scope {
                 screen: screenScope.modelData
 
                 WorkspaceControl {
+                    id: workspaceControl
                     Layout.leftMargin: 5
+                    // No wider than the space up to the right-hand widgets,
+                    // minus the room the window list keeps for itself (it
+                    // takes what is left).
+                    Layout.maximumWidth: Math.max(0, systemTrayPanel.x - x - windowControls.Layout.minimumWidth - (windowsSeparator.visible ? windowsSeparator.width + windowsSeparator.Layout.leftMargin + windowsSeparator.Layout.rightMargin : 0))
                 }
 
                 Separator {
+                    id: windowsSeparator
                     visible: windowControls.hasWindows
                     Layout.leftMargin: 16
                     Layout.rightMargin: 16
@@ -132,6 +138,8 @@ Scope {
 
             DropdownHints {
                 screen: screenScope.modelData
+                workspaceList: workspaceControl
+                windowList: windowControls
             }
         }
     }

@@ -15,6 +15,9 @@ Singleton {
     // at index i is toggled with digitHintKeys[i]. Empty while hidden.
     property var digitHintedMenus: []
     readonly property string digitHintKeys: "1234567890"
+    // Whether DropdownHints shows the bar hints (then the scrolling bar lists
+    // show their scroll keys too, see BarScrollArea).
+    property bool barHintsShown: false
 
     // Keyboard navigation (see MenuNavigation): the DropdownMenu being
     // navigated, or null; the focused item, or null.

@@ -10,6 +10,9 @@ import Quickshell.Wayland
 //   first, each bar left to right), and every showsDigitHint menu (the window
 //   pills) shows a digit. Pressing a key opens that menu and switches to
 //   "menu" mode; pressing the key of the already open menu closes it.
+//   `,` and `.` scroll the window list by a window, `<` and `>` the
+//   workspaces by three (see `scrollLeftKey`, `scrollRightKey` and
+//   `keyboardScrollStep` of WindowControls and WorkspaceControl).
 // - "menu": the open menu is navigated with the keyboard (see
 //   MenuNavigation.qml): arrows and hjkl move the focus, Enter or Space
 //   activates the focused item, every item's letter activates it, Tab shows or
@@ -22,8 +25,12 @@ PanelWindow {
     id: dropdownHints
 
     property string mode: ""
+    // The bar's scrolling lists (WorkspaceControl, WindowControls).
+    property var workspaceList: null
+    property var windowList: null
 
     visible: mode !== ""
+    onModeChanged: Dropdowns.barHintsShown = mode === "hints"
 
     // The visible bar menus matching `predicate`, top bar first, each bar left
     // to right.
@@ -102,6 +109,35 @@ PanelWindow {
         return null;
     }
 
+    // Scrolls a bar list if the event is one of its scroll keys. Returns
+    // whether it was.
+    function scrollList(event) {
+        let lists = [dropdownHints.windowList, dropdownHints.workspaceList].filter(list => list);
+        function scroll(key) {
+            for (let list of lists) {
+                if (key === list.scrollLeftKey || key === list.scrollRightKey) {
+                    let direction = key === list.scrollLeftKey ? -1 : 1;
+                    list.scrollBy(direction * list.keyboardScrollStep);
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (scroll(event.text)) {
+            return true;
+        }
+        // Other layouts (e.g. Russian): what the key types on the US layout
+        // (by XKB keycode; only the keys used so far).
+        let usKeys = {
+            59: ",<",
+            60: ".>"
+        }[event.nativeScanCode];
+        if (usKeys === undefined) {
+            return false;
+        }
+        return scroll(usKeys.charAt((event.modifiers & Qt.ShiftModifier) !== 0 ? 1 : 0));
+    }
+
     IpcHandler {
         target: "dropdownHints"
 
@@ -164,6 +200,9 @@ PanelWindow {
                 if (Dropdowns.current) {
                     Dropdowns.current = null;
                 }
+                return;
+            }
+            if (dropdownHints.scrollList(event)) {
                 return;
             }
             let menu = dropdownHints.hintMenu(event);

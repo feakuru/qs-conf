@@ -9,12 +9,34 @@ Item {
     id: windowControls
     Layout.fillWidth: true
     Layout.fillHeight: true
+    // Room for one and a half of the widest pill at least (the workspaces
+    // leave it free, see shell.qml).
+    Layout.minimumWidth: hasWindows ? 1.5 * widestPillWidth + windowPillsRow.spacing + windowPillsScrollArea.anchors.rightMargin : 0
 
     readonly property var focusedWorkspace: Hyprland.focusedWorkspace
     readonly property int workspaceId: focusedWorkspace ? focusedWorkspace.id : 0
     readonly property var windows: focusedWorkspace && focusedWorkspace.toplevels ? focusedWorkspace.toplevels.values : []
     readonly property bool hasWindows: windows.length > 0
     readonly property int maxTitleLength: 16
+    // The bar hints keys that scroll the pills, and by how many windows (see
+    // DropdownHints).
+    readonly property string scrollLeftKey: ","
+    readonly property string scrollRightKey: "."
+    readonly property int keyboardScrollStep: 1
+
+    readonly property real widestPillWidth: {
+        // Only read for the dependency: any change of the pills changes the
+        // row's width, so this also re-evaluates when they get recreated.
+        void windowPillsRow.implicitWidth;
+        let widest = 0;
+        for (let i = 0; i < windowPillsRepeater.count; i++) {
+            let pill = windowPillsRepeater.itemAt(i);
+            if (pill) {
+                widest = Math.max(widest, pill.implicitWidth);
+            }
+        }
+        return widest;
+    }
 
     onFocusedWorkspaceChanged: WindowActions.scheduleRefresh()
 
@@ -30,24 +52,30 @@ Item {
     // Scrolls the pills so that `pill` is in view, e.g. before its menu opens
     // (the popup is anchored to it, and it can be scrolled off).
     function revealPill(pill) {
-        let left = pill.x;
-        let right = pill.x + pill.width;
-        if (left < windowPillsFlickable.contentX) {
-            windowPillsFlickable.contentX = left;
-        } else if (right > windowPillsFlickable.contentX + windowPillsFlickable.width) {
-            windowPillsFlickable.contentX = right - windowPillsFlickable.width;
-        }
+        windowPillsScrollArea.reveal(pill.x, pill.x + pill.width);
     }
 
-    Flickable {
-        id: windowPillsFlickable
+    // Scrolls the pills by `steps` windows (negative: to the left).
+    function scrollBy(steps) {
+        // The row positions the pills only before the next frame.
+        windowPillsRow.ensurePolished();
+        let lefts = [];
+        for (let i = 0; i < windowPillsRepeater.count; i++) {
+            let pill = windowPillsRepeater.itemAt(i);
+            if (pill) {
+                lefts.push(pill.x);
+            }
+        }
+        windowPillsScrollArea.scrollByItems(lefts, steps);
+    }
+
+    BarScrollArea {
+        id: windowPillsScrollArea
         anchors.fill: parent
         anchors.rightMargin: 5
-        clip: true
-        flickableDirection: Flickable.HorizontalFlick
-        boundsBehavior: Flickable.StopAtBounds
         contentWidth: windowPillsRow.implicitWidth
-        contentHeight: height
+        leftHintKey: windowControls.scrollLeftKey
+        rightHintKey: windowControls.scrollRightKey
 
         Row {
             id: windowPillsRow
@@ -55,6 +83,7 @@ Item {
             spacing: 6
 
             Repeater {
+                id: windowPillsRepeater
                 model: windowControls.windows
 
                 // A click focuses the window; a right click or a press and
