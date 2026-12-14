@@ -7,6 +7,15 @@ Singleton {
     readonly property bool isDark: ThemeMode.isDark
 
     readonly property color bgColor: isDark ? Qt.rgba(0.3, 0.3, 0.3, 0.5) : Qt.rgba(0.88, 0.88, 0.88, 0.6)
+    // Bars at the screen edge; they fade to fully transparent towards the
+    // screen's middle, so this is more opaque than bgColor.
+    readonly property color barEdgeColor: isDark ? Qt.rgba(0.3, 0.3, 0.3, 0.6) : Qt.rgba(0.7, 0.7, 0.7, 0.6)
+    // Black over the bars' tint at the screen edge, fading out towards the
+    // inner edge.
+    readonly property real barEdgeShadeAlpha: isDark ? 0.8 : 0.2
+    // Must match ignore_alpha of the "quickshell-bar" layer rule in
+    // ~/.config/hypr/hyprland.lua: bar pixels above it get blurred.
+    readonly property real barBlurAlphaThreshold: 0.1
     readonly property color solidBgColor: isDark ? Qt.rgba(0.2, 0.2, 0.2, 0.9) : Qt.rgba(0.95, 0.95, 0.95, 0.95)
     // solidBgColor while pressed: lighter on dark theme, darker on light theme.
     readonly property color pressedSolidBgColor: isDark ? Qt.rgba(0.32, 0.32, 0.32, 0.9) : Qt.rgba(0.82, 0.82, 0.82, 0.95)
