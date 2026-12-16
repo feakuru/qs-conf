@@ -28,7 +28,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: CustomActions.actions.length === 0
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: AppConstants.mutedIconColor
                 text: "No actions yet"
             }
@@ -37,7 +37,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: !Daemon.connected && CustomActions.actions.some(action => CustomActions.typeOf(action) !== "app")
             StyledText {
-                font.pixelSize: 15
+                font.pixelSize: AppConstants.fontSize(15)
                 color: AppConstants.dangerColor
                 text: "Not connected to qs-conf-daemon"
             }
@@ -78,7 +78,7 @@ DropdownMenu {
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignLeft
-                    font.pixelSize: 17
+                    font.pixelSize: AppConstants.fontSize(17)
                     opacity: actionItem.runnable ? 1 : 0.5
                     textFormat: Text.PlainText
                     elide: Text.ElideRight

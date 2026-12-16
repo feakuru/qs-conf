@@ -138,7 +138,7 @@ Rectangle {
                 }
 
                 StyledText {
-                    font.pixelSize: 16
+                    font.pixelSize: AppConstants.fontSize(16)
                     color: OskState.muted ? AppConstants.mutedIconColor : AppConstants.styledTextColor
                     text: OskState.muted ? "muted" : `${oskMenu.volumePercent}%`
                 }
@@ -178,7 +178,7 @@ Rectangle {
                 width: oskMenu.rowWidth - unavailableIcon.width - oskMenu.spacing
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignLeft
-                font.pixelSize: 12
+                font.pixelSize: AppConstants.fontSize(12)
                 text: "Auto-show unavailable (another input method is running)"
             }
         }

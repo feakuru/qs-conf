@@ -97,7 +97,7 @@ PanelWindow {
                 anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignLeft
-                font.pixelSize: 14
+                font.pixelSize: AppConstants.fontSize(14)
                 color: AppConstants.mutedIconColor
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
@@ -113,8 +113,9 @@ PanelWindow {
                 id: replyField
                 anchors.fill: parent
                 anchors.margins: 5
-                font.pixelSize: 18
+                font.pixelSize: AppConstants.fontSize(18)
                 font.family: AppConstants.defaultFont
+                font.weight: AppConstants.fontWeight
                 placeholderText: replyPrompt.notification && replyPrompt.notification.inlineReplyPlaceholder ? replyPrompt.notification.inlineReplyPlaceholder : "Reply"
                 onAccepted: replyPrompt.send()
                 Keys.onEscapePressed: replyPrompt.hidePrompt()
@@ -135,7 +136,7 @@ PanelWindow {
                 opacity: replyPrompt.replyValid ? 1 : 0.4
                 action: () => replyPrompt.send()
                 StyledText {
-                    font.pixelSize: 18
+                    font.pixelSize: AppConstants.fontSize(18)
                     text: "Send"
                 }
             }
@@ -147,7 +148,7 @@ PanelWindow {
             DropdownMenuItem {
                 action: () => replyPrompt.hidePrompt()
                 StyledText {
-                    font.pixelSize: 18
+                    font.pixelSize: AppConstants.fontSize(18)
                     text: "Cancel"
                 }
             }

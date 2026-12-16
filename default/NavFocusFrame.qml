@@ -40,8 +40,8 @@ Item {
         StyledText {
             id: keyBadgeText
             anchors.centerIn: parent
-            font.pixelSize: 10
-            font.bold: true
+            font.pixelSize: AppConstants.fontSize(10)
+            bold: true
             text: navFocusFrame.labelIndex >= 0 ? Dropdowns.navLabelKeys[navFocusFrame.labelIndex].toUpperCase() : ""
         }
     }

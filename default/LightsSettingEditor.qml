@@ -185,7 +185,7 @@ ColumnLayout {
                     StyledText {
                         anchors.centerIn: undefined
                         anchors.verticalCenter: parent.verticalCenter
-                        font.pixelSize: 15
+                        font.pixelSize: AppConstants.fontSize(15)
                         color: slotItem.selected ? AppConstants.styledTextColor : AppConstants.mutedIconColor
                         text: `colour ${slotItem.index + 1}`
                     }

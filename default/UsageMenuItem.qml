@@ -61,7 +61,7 @@ DropdownMenuItem {
                 // As wide as the text, so the suffix follows it, but it
                 // elides before running into the value.
                 width: Math.max(0, Math.min(implicitWidth, usageValueText.x - 12 - suffixSpace))
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: usageMenuItem.labelColor
                 horizontalAlignment: Text.AlignLeft
                 elide: usageMenuItem.labelElide
@@ -75,7 +75,7 @@ DropdownMenuItem {
                 anchors.left: usageLabelText.right
                 anchors.leftMargin: 6
                 anchors.baseline: usageLabelText.baseline
-                font.pixelSize: 13
+                font.pixelSize: AppConstants.fontSize(13)
                 color: AppConstants.mutedIconColor
                 text: usageMenuItem.labelSuffix
             }
@@ -85,7 +85,7 @@ DropdownMenuItem {
                 anchors.centerIn: undefined
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 text: usageMenuItem.valueText
             }
         }
@@ -102,7 +102,7 @@ DropdownMenuItem {
                 anchors.right: usageDetailValueText.left
                 anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: 13
+                font.pixelSize: AppConstants.fontSize(13)
                 color: AppConstants.mutedIconColor
                 horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
@@ -114,7 +114,7 @@ DropdownMenuItem {
                 anchors.centerIn: undefined
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: 13
+                font.pixelSize: AppConstants.fontSize(13)
                 color: AppConstants.mutedIconColor
                 text: usageMenuItem.detailValueText
             }

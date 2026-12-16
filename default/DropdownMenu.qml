@@ -114,8 +114,8 @@ BarButton {
 
         StyledText {
             id: hintText
-            font.pixelSize: 18
-            font.bold: true
+            font.pixelSize: AppConstants.fontSize(18)
+            bold: true
             text: dropdown.hintKey.toUpperCase()
         }
     }

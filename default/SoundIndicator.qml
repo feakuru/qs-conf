@@ -80,7 +80,7 @@ DropdownMenu {
         Qt.resolvedUrl(`assets/icons/fontawesome/solid/volume-${iconName}.svg`);
     }
 
-    toggleTextFont.pixelSize: 18
+    toggleTextFont.pixelSize: AppConstants.fontSize(18)
     toggleTextWidest: "100%"
     balanceReservedWidth: true
     toggleText: {
@@ -115,7 +115,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: volumeIndicator.sink === null
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: AppConstants.mutedIconColor
                 text: "No output device"
             }
@@ -161,7 +161,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: volumeIndicator.source === null
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: AppConstants.mutedIconColor
                 text: "No input device"
             }
@@ -192,7 +192,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: volumeIndicator.playbackStreams.length === 0
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: AppConstants.mutedIconColor
                 text: "Nothing is playing"
             }

@@ -127,7 +127,7 @@ PanelWindow {
             StyledText {
                 anchors.centerIn: undefined
                 anchors.horizontalCenter: parent.horizontalCenter
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 text: editOverlay.floating ? "Drag to move, or drag the handle to resize" : "Drag the handle to resize"
             }
 

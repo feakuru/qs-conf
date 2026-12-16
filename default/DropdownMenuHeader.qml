@@ -14,7 +14,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.leftMargin: 10
         anchors.verticalCenter: parent.verticalCenter
-        font.pixelSize: 14
+        font.pixelSize: AppConstants.fontSize(14)
         horizontalAlignment: Text.AlignLeft
     }
 }

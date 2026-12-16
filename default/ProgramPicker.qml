@@ -12,7 +12,7 @@ import Quickshell.Wayland
 BarButton {
     id: programPicker
     toggleIconSource: Qt.resolvedUrl("assets/icons/fontawesome/solid/book.svg")
-    toggleTextFont.pixelSize: 16
+    toggleTextFont.pixelSize: AppConstants.fontSize(16)
 
     readonly property int columns: 4
     readonly property alias launcherVisible: launcherWindow.visible
@@ -190,7 +190,7 @@ BarButton {
                         }
 
                         StyledText {
-                            font.pixelSize: launcherWindow.scaled(16)
+                            font.pixelSize: AppConstants.fontSize(launcherWindow.scaled(16))
                             text: "< back"
                         }
                     }
@@ -232,7 +232,7 @@ BarButton {
                                     Layout.fillHeight: true
 
                                     StyledText {
-                                        font.pixelSize: launcherWindow.scaled(16)
+                                        font.pixelSize: AppConstants.fontSize(launcherWindow.scaled(16))
                                         text: {
                                             let name = typeof modelData == "string" ? `> ${modelData}` : modelData.name;
                                             name.slice(0, 22) + (name.length > 22 ? "…" : "");
@@ -264,8 +264,9 @@ BarButton {
                     id: searchField
                     anchors.fill: parent
                     anchors.margins: launcherWindow.scaled(5)
-                    font.pixelSize: launcherWindow.scaled(18)
+                    font.pixelSize: AppConstants.fontSize(launcherWindow.scaled(18))
                     font.family: AppConstants.defaultFont
+                    font.weight: AppConstants.fontWeight
                     placeholderText: "Search programs or choose category"
                     onTextChanged: {
                         programPicker.focusedIdx = 0;

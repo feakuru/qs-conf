@@ -31,7 +31,7 @@ DropdownMenu {
 
     toggleIconSource: Qt.resolvedUrl("assets/icons/fontawesome/solid/display.svg")
 
-    toggleTextFont.pixelSize: 18
+    toggleTextFont.pixelSize: AppConstants.fontSize(18)
     toggleText: gpuIndicator.gpuUsage ? `${gpuIndicator.loadPercent}%` : "…"
 
     toggleTextWidest: "100%"
@@ -69,7 +69,7 @@ DropdownMenu {
                 anchors.right: parent.right
                 anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: 18
+                font.pixelSize: AppConstants.fontSize(18)
                 elide: Text.ElideRight
                 text: gpuIndicator.gpuName || "…"
             }
@@ -146,7 +146,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: gpuIndicator.processesError !== ""
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 text: gpuIndicator.processesError
             }
         },

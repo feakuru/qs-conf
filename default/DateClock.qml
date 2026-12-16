@@ -17,7 +17,7 @@ DropdownMenu {
     toggleLeadingText: Qt.formatDateTime(systemClock.date, "ddd\ndd MMM").toUpperCase()
     toggleLeadingTextWidest: "00 MMM"
     // Small enough that the two lines don't take up the bar's full height.
-    toggleLeadingTextFont.pixelSize: 12
+    toggleLeadingTextFont.pixelSize: AppConstants.fontSize(12)
     toggleLeadingTextHorizontalAlignment: Text.AlignHCenter
     // As far from the time as from the widget's edge.
     contentSpacing: horizontalPadding

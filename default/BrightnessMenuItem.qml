@@ -111,7 +111,7 @@ DropdownMenuItem {
         StyledText {
             anchors.centerIn: undefined
             anchors.verticalCenter: parent.verticalCenter
-            font.pixelSize: 18
+            font.pixelSize: AppConstants.fontSize(18)
             text: `${brightnessItem.percent}%`
         }
     }

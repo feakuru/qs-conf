@@ -129,7 +129,7 @@ Scope {
 
                 Separator {}
 
-                DaemonIndicator {}
+                ShellControlsMenu {}
             }
 
             NotificationToasts {

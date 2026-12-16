@@ -22,7 +22,7 @@ DropdownMenu {
 
     toggleIconSource: Qt.resolvedUrl("assets/icons/fontawesome/solid/memory.svg")
 
-    toggleTextFont.pixelSize: 18
+    toggleTextFont.pixelSize: AppConstants.fontSize(18)
     toggleTextWidest: "100%"
     toggleText: ramMenu.ramUsage ? `${ramIndicator.percentValue}%` : "…"
 
@@ -44,7 +44,7 @@ DropdownMenu {
     menuContent: [
         DropdownMenuItem {
             StyledText {
-                font.pixelSize: 18
+                font.pixelSize: AppConstants.fontSize(18)
                 text: {
                     if (ramMenu.memoryText === "") {
                         return "…";
@@ -78,7 +78,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: ramMenu.memoryModules.length === 0
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 text: ramMenu.memoryModulesLoaded ? "Module info unavailable" : "…"
             }
         },
@@ -100,7 +100,7 @@ DropdownMenu {
                     StyledText {
                         anchors.centerIn: undefined
                         width: parent.width
-                        font.pixelSize: 16
+                        font.pixelSize: AppConstants.fontSize(16)
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: `${modelData.slot}: ${modelData.summary}`
@@ -110,7 +110,7 @@ DropdownMenu {
                         anchors.centerIn: undefined
                         width: parent.width
                         visible: modelData.details !== ""
-                        font.pixelSize: 14
+                        font.pixelSize: AppConstants.fontSize(14)
                         color: AppConstants.mutedIconColor
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight

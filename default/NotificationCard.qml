@@ -71,7 +71,7 @@ Rectangle {
                 anchors.centerIn: undefined
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignLeft
-                font.pixelSize: 12
+                font.pixelSize: AppConstants.fontSize(12)
                 color: AppConstants.mutedIconColor
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
@@ -80,7 +80,7 @@ Rectangle {
 
             StyledText {
                 anchors.centerIn: undefined
-                font.pixelSize: 12
+                font.pixelSize: AppConstants.fontSize(12)
                 color: AppConstants.mutedIconColor
                 text: NotificationCenter.ageText(card.notification)
             }
@@ -132,8 +132,8 @@ Rectangle {
                     Layout.fillWidth: true
                     visible: text !== ""
                     horizontalAlignment: Text.AlignLeft
-                    font.pixelSize: 15
-                    font.bold: true
+                    font.pixelSize: AppConstants.fontSize(15)
+                    bold: true
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     maximumLineCount: card.compact ? 1 : 3
@@ -147,7 +147,7 @@ Rectangle {
                     Layout.fillWidth: true
                     visible: text !== ""
                     horizontalAlignment: Text.AlignLeft
-                    font.pixelSize: 13
+                    font.pixelSize: AppConstants.fontSize(13)
                     textFormat: Text.StyledText
                     wrapMode: Text.Wrap
                     maximumLineCount: card.compact ? 2 : 20
@@ -223,7 +223,7 @@ Rectangle {
 
             StyledText {
                 anchors.centerIn: undefined
-                font.pixelSize: 13
+                font.pixelSize: AppConstants.fontSize(13)
                 textFormat: Text.PlainText
                 text: actionButton.text
             }

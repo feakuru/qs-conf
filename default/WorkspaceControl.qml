@@ -188,7 +188,7 @@ Item {
         radius: 9
 
         StyledText {
-            font.pixelSize: 16
+            font.pixelSize: AppConstants.fontSize(16)
             text: "+"
         }
 

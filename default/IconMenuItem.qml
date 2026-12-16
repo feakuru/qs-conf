@@ -32,7 +32,7 @@ DropdownMenuItem {
             anchors.verticalCenter: parent.verticalCenter
             visible: text.length > 0
             text: iconMenuItem.text
-            font.pixelSize: iconMenuItem.textPixelSize
+            font.pixelSize: AppConstants.fontSize(iconMenuItem.textPixelSize)
         }
     }
 }

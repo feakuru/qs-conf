@@ -3,5 +3,7 @@
 /actions.json
 # Machine-local on-screen keyboard options, see default/OskConfig.qml.
 /osk.json
+# Machine-local shell settings, see default/ShellSettings.qml.
+/settings.json
 # Local agent plans
 .agents/plans

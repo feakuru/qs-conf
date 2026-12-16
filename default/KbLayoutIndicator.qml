@@ -45,7 +45,7 @@ Rectangle {
             color: AppConstants.indicatorOnColor
             visible: kbLayoutIndicatorContainer.capsLockOn
             styleColor: AppConstants.styledTextOutlineColor
-            font.pixelSize: 16
+            font.pixelSize: AppConstants.fontSize(16)
             anchors.centerIn: undefined
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -56,7 +56,7 @@ Rectangle {
             color: AppConstants.indicatorOnColor
             visible: kbLayoutIndicatorContainer.numLockOn
             styleColor: AppConstants.styledTextOutlineColor
-            font.pixelSize: 16
+            font.pixelSize: AppConstants.fontSize(16)
             anchors.centerIn: undefined
             anchors.verticalCenter: parent.verticalCenter
         }

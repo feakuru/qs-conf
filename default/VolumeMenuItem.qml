@@ -135,7 +135,7 @@ DropdownMenuItem {
             anchors.right: volumeValueText.left
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            font.pixelSize: 16
+            font.pixelSize: AppConstants.fontSize(16)
             color: volumeItem.muted ? AppConstants.mutedIconColor : volumeItem.labelColor
             horizontalAlignment: Text.AlignLeft
             elide: volumeItem.labelElide
@@ -148,7 +148,7 @@ DropdownMenuItem {
             anchors.right: parent.right
             anchors.rightMargin: 6
             anchors.verticalCenter: parent.verticalCenter
-            font.pixelSize: 16
+            font.pixelSize: AppConstants.fontSize(16)
             color: volumeItem.muted ? AppConstants.mutedIconColor : AppConstants.styledTextColor
             text: volumeItem.muted ? "muted" : `${volumeItem.volumePercent}%`
         }

@@ -92,7 +92,7 @@ PanelWindow {
         DropdownMenuItem {
             visible: wifiPasswordPrompt.message !== ""
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: AppConstants.dangerColor
                 text: wifiPasswordPrompt.message
             }
@@ -109,8 +109,9 @@ PanelWindow {
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 anchors.margins: 5
-                font.pixelSize: 18
+                font.pixelSize: AppConstants.fontSize(18)
                 font.family: AppConstants.defaultFont
+                font.weight: AppConstants.fontWeight
                 echoMode: TextInput.Password
                 placeholderText: "Wi-Fi password"
                 onAccepted: wifiPasswordPrompt.submit()
@@ -144,7 +145,7 @@ PanelWindow {
                 opacity: wifiPasswordPrompt.passwordValid ? 1 : 0.4
                 action: () => wifiPasswordPrompt.submit()
                 StyledText {
-                    font.pixelSize: 18
+                    font.pixelSize: AppConstants.fontSize(18)
                     text: "Connect"
                 }
             }
@@ -156,7 +157,7 @@ PanelWindow {
             DropdownMenuItem {
                 action: () => wifiPasswordPrompt.cancel()
                 StyledText {
-                    font.pixelSize: 18
+                    font.pixelSize: AppConstants.fontSize(18)
                     text: "Cancel"
                 }
             }

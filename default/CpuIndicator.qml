@@ -17,7 +17,7 @@ DropdownMenu {
     readonly property var topProcesses: cpuDetails ? cpuDetails.processes : []
     readonly property int topProcessCount: 5
 
-    toggleTextFont.pixelSize: 18
+    toggleTextFont.pixelSize: AppConstants.fontSize(18)
     toggleTextWidest: "100%"
     toggleText: cpuLoad ? `${cpuLoad.total}%` : "…"
     toggleIconSource: Qt.resolvedUrl("assets/icons/fontawesome/solid/microchip.svg")
@@ -48,7 +48,7 @@ DropdownMenu {
     menuContent: [
         DropdownMenuItem {
             StyledText {
-                font.pixelSize: 18
+                font.pixelSize: AppConstants.fontSize(18)
                 color: cpuIndicator.temperature && cpuIndicator.temperature.hot ? AppConstants.dangerColor : AppConstants.styledTextColor
                 text: {
                     if (!cpuIndicator.cpuDetails) {

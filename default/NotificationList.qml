@@ -67,7 +67,7 @@ ColumnLayout {
         StyledText {
             anchors.centerIn: undefined
             horizontalAlignment: Text.AlignLeft
-            font.pixelSize: 18
+            font.pixelSize: AppConstants.fontSize(18)
             text: "NOTIFICATIONS"
         }
 
@@ -76,7 +76,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.leftMargin: 4
             horizontalAlignment: Text.AlignLeft
-            font.pixelSize: 14
+            font.pixelSize: AppConstants.fontSize(14)
             color: AppConstants.mutedIconColor
             text: NotificationCenter.count > 0 ? NotificationCenter.count : ""
         }
@@ -100,7 +100,7 @@ ColumnLayout {
         visible: NotificationCenter.count === 0
         Layout.fillWidth: true
         Layout.bottomMargin: 12
-        font.pixelSize: 14
+        font.pixelSize: AppConstants.fontSize(14)
         color: AppConstants.mutedIconColor
         text: NotificationCenter.doNotDisturb ? "no notifications · do not disturb on" : "no notifications"
     }

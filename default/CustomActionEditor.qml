@@ -219,8 +219,9 @@ PanelWindow {
                 id: nameField
                 anchors.fill: parent
                 anchors.margins: 5
-                font.pixelSize: 18
+                font.pixelSize: AppConstants.fontSize(18)
                 font.family: AppConstants.defaultFont
+                font.weight: AppConstants.fontWeight
                 placeholderText: "Name"
                 onAccepted: actionEditor.save()
                 Keys.onEscapePressed: actionEditor.hideEditor()
@@ -279,7 +280,7 @@ PanelWindow {
                 anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignLeft
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 textFormat: Text.PlainText
                 elide: Text.ElideMiddle
                 color: actionEditor.scriptPath !== "" ? AppConstants.styledTextColor : AppConstants.mutedIconColor
@@ -296,8 +297,9 @@ PanelWindow {
                 id: commandField
                 anchors.fill: parent
                 anchors.margins: 5
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 font.family: AppConstants.defaultFont
+                font.weight: AppConstants.fontWeight
                 placeholderText: "Shell command"
                 onAccepted: actionEditor.save()
                 Keys.onEscapePressed: actionEditor.hideEditor()
@@ -309,7 +311,7 @@ PanelWindow {
             showSeparator: false
 
             StyledText {
-                font.pixelSize: 14
+                font.pixelSize: AppConstants.fontSize(14)
                 color: actionEditor.message !== "" ? AppConstants.dangerColor : AppConstants.mutedIconColor
                 text: {
                     if (actionEditor.message !== "") {
@@ -346,7 +348,7 @@ PanelWindow {
                 anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignLeft
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: {
@@ -373,8 +375,9 @@ PanelWindow {
                 id: appSearchField
                 anchors.fill: parent
                 anchors.margins: 5
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 font.family: AppConstants.defaultFont
+                font.weight: AppConstants.fontWeight
                 placeholderText: "Search apps"
                 onAccepted: {
                     if (actionEditor.matchingApps.length > 0) {
@@ -419,7 +422,7 @@ PanelWindow {
                         anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         horizontalAlignment: Text.AlignLeft
-                        font.pixelSize: 16
+                        font.pixelSize: AppConstants.fontSize(16)
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         text: appChoice.modelData.name
@@ -432,7 +435,7 @@ PanelWindow {
             visible: actionEditor.actionType === "app" && actionEditor.matchingApps.length === 0
 
             StyledText {
-                font.pixelSize: 15
+                font.pixelSize: AppConstants.fontSize(15)
                 color: AppConstants.mutedIconColor
                 text: "No matching apps"
             }
@@ -493,7 +496,7 @@ PanelWindow {
                 opacity: actionEditor.inputValid ? 1 : 0.4
                 action: () => actionEditor.save()
                 StyledText {
-                    font.pixelSize: 18
+                    font.pixelSize: AppConstants.fontSize(18)
                     text: "Save"
                 }
             }
@@ -507,7 +510,7 @@ PanelWindow {
                 visible: !actionEditor.isNew
                 action: () => actionEditor.remove()
                 StyledText {
-                    font.pixelSize: 18
+                    font.pixelSize: AppConstants.fontSize(18)
                     color: AppConstants.dangerColor
                     text: "Delete"
                 }
@@ -520,7 +523,7 @@ PanelWindow {
             DropdownMenuItem {
                 action: () => actionEditor.hideEditor()
                 StyledText {
-                    font.pixelSize: 18
+                    font.pixelSize: AppConstants.fontSize(18)
                     text: "Cancel"
                 }
             }

@@ -27,7 +27,7 @@ DropdownMenuItem {
             anchors.centerIn: undefined
             anchors.verticalCenter: parent.verticalCenter
             visible: text.length > 0
-            font.pixelSize: 16
+            font.pixelSize: AppConstants.fontSize(16)
             color: tabMenuItem.selected ? AppConstants.styledTextColor : AppConstants.mutedIconColor
             text: tabMenuItem.text
         }

@@ -133,7 +133,7 @@ DropdownMenu {
                 anchors.centerIn: undefined
                 anchors.fill: parent
                 anchors.margins: 8
-                font.pixelSize: 14
+                font.pixelSize: AppConstants.fontSize(14)
                 color: AppConstants.dangerColor
                 wrapMode: Text.WordWrap
                 text: Lights.blockedBy === "openrgb" ? "OpenRGB is running, so nothing reaches the lights. Changes are kept and applied once it exits." : `Blocked by ${Lights.blockedBy}: changes are kept and applied later.`
@@ -149,7 +149,7 @@ DropdownMenu {
                 anchors.centerIn: undefined
                 anchors.fill: parent
                 anchors.margins: 8
-                font.pixelSize: 14
+                font.pixelSize: AppConstants.fontSize(14)
                 color: AppConstants.dangerColor
                 wrapMode: Text.WordWrap
                 textFormat: Text.PlainText

@@ -48,7 +48,7 @@ ColumnLayout {
             anchors.centerIn: undefined
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignLeft
-            font.pixelSize: 18
+            font.pixelSize: AppConstants.fontSize(18)
             text: `${calendarView.locale.standaloneMonthName(calendarView.shownMonth, Locale.LongFormat)} ${calendarView.shownYear}`.toUpperCase()
         }
 
@@ -86,7 +86,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 2
                 Layout.bottomMargin: 4
-                font.pixelSize: 12
+                font.pixelSize: AppConstants.fontSize(12)
                 color: AppConstants.mutedIconColor
                 text: calendarView.locale.dayName((calendarView.locale.firstDayOfWeek + index) % 7, Locale.ShortFormat).toUpperCase()
             }
@@ -117,7 +117,7 @@ ColumnLayout {
                 }
 
                 StyledText {
-                    font.pixelSize: 16
+                    font.pixelSize: AppConstants.fontSize(16)
                     color: dayCell.inShownMonth ? AppConstants.styledTextColor : AppConstants.mutedIconColor
                     text: dayCell.cellDate.getDate()
                 }

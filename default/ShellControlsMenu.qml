@@ -1,32 +1,42 @@
 import QtQuick
 
-// Whether the shell is connected to qs-conf-daemon (see Daemon.qml). While it
-// isn't, widgets fed by the daemon keep their "…" placeholders. The menu shows
-// the daemon's version and can ping it.
+// Controls for the shell itself: opens SettingsWindow, and shows whether the
+// shell is connected to qs-conf-daemon (see Daemon.qml). While it isn't,
+// widgets fed by the daemon keep their "…" placeholders, and the button turns
+// red. The menu shows the daemon's version and can ping it.
 DropdownMenu {
-    id: daemonIndicator
+    id: shellControlsMenu
 
     // E.g. "pong in 2 ms", after a ping from the menu.
     property string pingResult: ""
 
-    toggleIconSource: {
-        switch (Daemon.connectionState) {
-        case "connected":
-            return Qt.resolvedUrl("assets/icons/fontawesome/solid/plug-circle-check.svg");
-        case "incompatible":
-            return Qt.resolvedUrl("assets/icons/fontawesome/solid/plug-circle-exclamation.svg");
-        }
-        return Qt.resolvedUrl("assets/icons/fontawesome/solid/plug-circle-xmark.svg");
-    }
-    toggleIconColor: Daemon.connected ? AppConstants.indicatorOnColor : AppConstants.dangerColor
+    toggleIconSource: Qt.resolvedUrl("assets/icons/fontawesome/solid/sliders.svg")
+    toggleIconColor: Daemon.connected ? AppConstants.iconColor : AppConstants.dangerColor
     toggleIconSize: 22
 
     menuWidth: 400
     opensUpward: true
 
-    onMenuVisibleChanged: daemonIndicator.pingResult = ""
+    onMenuVisibleChanged: shellControlsMenu.pingResult = ""
+
+    SettingsWindow {
+        id: settingsWindow
+    }
 
     menuContent: [
+        DropdownMenuHeader {
+            text: "Quickshell"
+        },
+        IconMenuItem {
+            iconNames: ["sliders"]
+            text: "Settings"
+            textPixelSize: 17
+            navKey: "s"
+            action: () => {
+                shellControlsMenu.closeMenu();
+                settingsWindow.open();
+            }
+        },
         DropdownMenuHeader {
             text: "qs-conf-daemon"
         },
@@ -65,11 +75,11 @@ DropdownMenu {
             visible: Daemon.connected
             label: "Ping"
             navKey: "p"
-            valueText: daemonIndicator.pingResult !== "" ? daemonIndicator.pingResult : "click to ping"
+            valueText: shellControlsMenu.pingResult !== "" ? shellControlsMenu.pingResult : "click to ping"
             action: () => {
-                daemonIndicator.pingResult = "…";
+                shellControlsMenu.pingResult = "…";
                 Daemon.ping((ms, error) => {
-                    daemonIndicator.pingResult = error !== undefined ? error : `pong in ${ms} ms`;
+                    shellControlsMenu.pingResult = error !== undefined ? error : `pong in ${ms} ms`;
                 });
             }
         }

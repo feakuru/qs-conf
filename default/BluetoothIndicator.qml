@@ -155,7 +155,7 @@ DropdownMenu {
     toggleIconSize: 32
     toggleIconSource: Qt.resolvedUrl("assets/icons/fontawesome/brands/bluetooth.svg")
 
-    toggleTextFont.pixelSize: 16
+    toggleTextFont.pixelSize: AppConstants.fontSize(16)
     toggleText: {
         let connectedCount = bluetoothIndicator.devices.filter(device => device.state == BluetoothDeviceState.Connected).length;
         return connectedCount > 0 ? `[${connectedCount}]` : "";
@@ -287,7 +287,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: bluetoothIndicator.adapterDiscovering && bluetoothIndicator.nearbyDevices.length === 0
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: AppConstants.mutedIconColor
                 text: "Searching…"
             }

@@ -21,13 +21,13 @@ DropdownMenu {
     toggleIconColor: activeVpnConnections.length > 0 ? AppConstants.indicatorOnColor : AppConstants.indicatorOffColor
     toggleIconSource: Qt.resolvedUrl("assets/icons/fontawesome/solid/shield-halved.svg")
 
-    toggleTextFont.pixelSize: 16
+    toggleTextFont.pixelSize: AppConstants.fontSize(16)
     // Speeds left of the shield, in the same format as NetworkIndicator, so
     // the room reserved for wider values is at the outer edge.
     toggleLeadingText: activeVpnConnections.length > 0 && totalSent !== "" ? `${totalSent} ⬆️\n${totalReceived} ⬇️` : ""
     toggleLeadingTextWidest: activeVpnConnections.length > 0 ? "999.99 MiB/s ⬆️" : ""
     // Small enough that the two lines don't take up the bar's full height.
-    toggleLeadingTextFont.pixelSize: 12
+    toggleLeadingTextFont.pixelSize: AppConstants.fontSize(12)
     toggleText: activeVpnConnections.length > 0 ? `[${activeVpnConnections.length}]` : ""
 
     menuWidth: 450
@@ -75,7 +75,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: vpnIndicator.vpnConnections.length === 0
             StyledText {
-                font.pixelSize: 18
+                font.pixelSize: AppConstants.fontSize(18)
                 text: vpnIndicator.vpnStatus ? "No VPN connections configured" : "…"
             }
         },

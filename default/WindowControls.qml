@@ -107,7 +107,7 @@ Item {
                     // Room for the close button on the right.
                     rightPadding: windowPillCloseSeparator.width + windowPillCloseButton.width + windowPillCloseButton.anchors.rightMargin + 6
                     toggleText: windowControls.shortenTitle(windowPill.windowTitle)
-                    toggleTextFont.pixelSize: 16
+                    toggleTextFont.pixelSize: AppConstants.fontSize(16)
 
                     // The separator shows touch users where the window's own
                     // pressable area ends and the close button begins.
@@ -175,7 +175,7 @@ Item {
                                 anchors.top: parent.top
                                 anchors.margins: 12
                                 horizontalAlignment: Text.AlignLeft
-                                font.pixelSize: 16
+                                font.pixelSize: AppConstants.fontSize(16)
                                 textFormat: Text.PlainText
                                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                                 maximumLineCount: 3

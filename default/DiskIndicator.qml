@@ -39,7 +39,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: !diskIndicator.detailsLoaded
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 text: "…"
             }
         },

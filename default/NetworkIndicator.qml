@@ -6,7 +6,7 @@ import Quickshell.Networking
 
 DropdownMenu {
     id: netIndicator
-    toggleTextFont.pixelSize: 16
+    toggleTextFont.pixelSize: AppConstants.fontSize(16)
     menuWidth: 450
     // The daemon's `net` topic: {device, rx, tx, rx_text, tx_text} of the
     // first active ethernet or Wi-Fi device; null while it's unreachable.
@@ -154,7 +154,7 @@ DropdownMenu {
     toggleLeadingTextWidest: "999.99 MiB/s 🢁"
     balanceReservedWidth: true
     // Small enough that the two lines don't take up the bar's full height.
-    toggleLeadingTextFont.pixelSize: 12
+    toggleLeadingTextFont.pixelSize: AppConstants.fontSize(12)
     // Active connections by type, each only when there are any. Nerd Font
     // glyphs (md-ethernet, md-wifi, md-wifi-off), so they're monochrome like
     // the text. The Propo variant gives them their actual width; the regular
@@ -199,7 +199,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: netIndicator.notConnected
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: AppConstants.mutedIconColor
                 text: "Not connected"
             }
@@ -224,7 +224,7 @@ DropdownMenu {
             // nethogs has nothing to monitor then, and fails with a long message.
             visible: netIndicator.notConnected
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: AppConstants.mutedIconColor
                 text: "No active interface to monitor"
             }
@@ -241,7 +241,7 @@ DropdownMenu {
                 anchors.right: parent.right
                 anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: AppConstants.dangerColor
                 wrapMode: Text.Wrap
                 text: `${netIndicator.processesError} (see README for nethogs setup)`
@@ -272,7 +272,7 @@ DropdownMenu {
                 }
             }
             StyledText {
-                font.pixelSize: 18
+                font.pixelSize: AppConstants.fontSize(18)
                 text: {
                     if (!Networking.wifiHardwareEnabled) {
                         return "Blocked by hardware switch";
@@ -306,7 +306,7 @@ DropdownMenu {
                 anchors.right: parent.right
                 anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: AppConstants.dangerColor
                 wrapMode: Text.Wrap
                 text: netIndicator.wifiError
@@ -315,7 +315,7 @@ DropdownMenu {
         DropdownMenuItem {
             visible: netIndicator.wifiEnabled && netIndicator.wifiNetworks.length === 0
             StyledText {
-                font.pixelSize: 16
+                font.pixelSize: AppConstants.fontSize(16)
                 color: AppConstants.mutedIconColor
                 text: "Scanning…"
             }

@@ -38,7 +38,7 @@ DropdownMenuItem {
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: Text.AlignLeft
-        font.pixelSize: 15
+        font.pixelSize: AppConstants.fontSize(15)
         elide: Text.ElideRight
         text: toggleMenuItem.text
     }

@@ -53,8 +53,8 @@ DropdownMenuItem {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             horizontalAlignment: Text.AlignLeft
-            font.pixelSize: 16
-            font.bold: targetItem.selected
+            font.pixelSize: AppConstants.fontSize(16)
+            bold: targetItem.selected
             textFormat: Text.PlainText
             elide: Text.ElideRight
             text: targetItem.text
@@ -65,7 +65,7 @@ DropdownMenuItem {
             Layout.alignment: Qt.AlignVCenter
             Layout.maximumWidth: 140
             visible: text.length > 0
-            font.pixelSize: 13
+            font.pixelSize: AppConstants.fontSize(13)
             color: AppConstants.mutedIconColor
             textFormat: Text.PlainText
             elide: Text.ElideRight
@@ -81,7 +81,7 @@ DropdownMenuItem {
                 anchors.centerIn: undefined
                 anchors.verticalCenter: parent.verticalCenter
                 visible: targetItem.setting === null
-                font.pixelSize: 13
+                font.pixelSize: AppConstants.fontSize(13)
                 color: AppConstants.mutedIconColor
                 text: targetItem.emptyText
             }
