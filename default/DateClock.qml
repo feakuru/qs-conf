@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 
 // The time, with the date in two small lines before it (e.g. "SAT" over
@@ -27,8 +28,6 @@ DropdownMenu {
 
     onMenuVisibleChanged: {
         if (menuVisible) {
-            // Always open on the current month.
-            calendarView.showToday();
             NotificationCenter.areaOpened();
         } else {
             NotificationCenter.areaClosed();
@@ -67,11 +66,17 @@ DropdownMenu {
 
     // More sections (e.g. calendar events) are meant to go between the
     // notifications and the calendar.
-    menuContent: [
-        NotificationList {},
-        CalendarView {
-            id: calendarView
-            today: Qt.formatDate(systemClock.date, "yyyy-MM-dd")
+    menuComponent: Component {
+        ColumnLayout {
+            spacing: 0
+
+            NotificationList {}
+            CalendarView {
+                id: calendarView
+                // Always open on the current month.
+                Component.onCompleted: showToday()
+                today: Qt.formatDate(systemClock.date, "yyyy-MM-dd")
+            }
         }
-    ]
+    }
 }

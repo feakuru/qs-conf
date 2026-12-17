@@ -23,7 +23,6 @@ DropdownMenuItem {
                 source: Qt.resolvedUrl(`assets/icons/fontawesome/solid/${modelData}.svg`)
                 iconColor: iconMenuItem.iconColor
                 badgeSource: iconMenuItem.badgeIconName.length > 0 ? Qt.resolvedUrl(`assets/icons/fontawesome/solid/${iconMenuItem.badgeIconName}.svg`) : ""
-                badgeOutlineColor: iconMenuItem.color.a > 0 ? iconMenuItem.color : AppConstants.solidBgColor
             }
         }
 

@@ -5,6 +5,11 @@ import Quickshell
 // others.
 Singleton {
     property var current: null
+    // The loaded content of the open dropdown menu (see DropdownPopup), for
+    // MenuNavigation.
+    property var popupContent: null
+    // Whether the pointer is over the shared dropdown popup.
+    property bool popupHovered: false
     // Every existing DropdownMenu; they add and remove themselves.
     property var menus: []
     // Menus that show a key label (see DropdownHints): the menu at index i is

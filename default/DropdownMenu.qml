@@ -1,6 +1,4 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
 import Quickshell
 
 // A bar button that opens a popup menu attached to it.
@@ -25,9 +23,12 @@ BarButton {
 
     property real menuWidth: 300
     property bool opensUpward: false
-    property alias menuColumns: dropdownMenuBody.columns
-    property alias menuContent: dropdownMenuBody.data
-    readonly property alias menuVisible: dropdownPopup.visible
+    // Declared by each menu; only instantiated while the menu is open (see
+    // DropdownPopup). Its root should be a ColumnLayout.
+    property Component menuComponent: null
+    readonly property bool isDropdownMenu: true
+    readonly property bool menuVisible: Dropdowns.current === dropdown
+    readonly property Item navRoot: Dropdowns.popupContent
     property int closeOnLeaveDelay: 600
     property bool toggleOnClick: true
     // Whether DropdownHints gives this menu a letter key label.
@@ -36,13 +37,10 @@ BarButton {
     // window pills: their number changes with the windows, which would shift
     // the letters of all the menus to their right).
     property bool showsDigitHint: false
-    // The ancestor of all menu content, for MenuNavigation to walk.
-    readonly property alias navRoot: dropdownMenuBody
 
     function openMenu() {
         dropdown.pointerVisitedMenu = false;
         Dropdowns.current = dropdown;
-        dropdownPopup.visible = true;
     }
 
     function closeMenu() {
@@ -53,7 +51,6 @@ BarButton {
         }
         closeOnLeaveTimer.stop();
         dropdown.touchUsed = false;
-        dropdownPopup.visible = false;
         if (Dropdowns.current === dropdown) {
             Dropdowns.current = null;
         }
@@ -121,7 +118,7 @@ BarButton {
     }
 
     property bool pointerVisitedMenu: false
-    readonly property bool pointerInside: dropdownMenuHover.hovered || dropdown.toggleMouseAreaContainsMouse
+    readonly property bool pointerInside: (Dropdowns.current === dropdown && Dropdowns.popupHovered) || dropdown.toggleMouseAreaContainsMouse
 
     // Qt Quick turns the first touch point into synthetic hover events that
     // claim to come from the core pointer device (so HoverHandler's
@@ -170,83 +167,10 @@ BarButton {
     Connections {
         target: Dropdowns
         function onCurrentChanged() {
-            if (Dropdowns.current !== dropdown && dropdown.menuVisible) {
+            // menuVisible is derived from Dropdowns.current now, so check
+            // membership in Dropdowns.menus instead of relying on it.
+            if (Dropdowns.current !== dropdown) {
                 dropdown.closeMenu();
-            }
-        }
-    }
-
-    PopupWindow {
-        id: dropdownPopup
-        visible: false
-        color: AppConstants.solidBgColor
-
-        anchor {
-            item: dropdown
-            // Centred on the button, below it (or above it for bottom bars).
-            edges: dropdown.opensUpward ? Edges.Top : Edges.Bottom
-            gravity: dropdown.opensUpward ? Edges.Top : Edges.Bottom
-            adjustment: PopupAdjustment.SlideX | PopupAdjustment.ResizeY
-        }
-
-        implicitWidth: dropdown.menuWidth
-        // Rounded up: windows have whole-pixel sizes, and rounding down would
-        // make the content overflow by a fraction and show the scrollbar.
-        implicitHeight: Math.max(1, Math.ceil(dropdownMenuBody.implicitHeight))
-
-        Item {
-            anchors.fill: parent
-
-            // Sits on the ancestor of all menu content. Qt stops delivering
-            // hover to ancestors as soon as a descendant accepts it, which
-            // hover-enabled MouseAreas and Controls do, so menu content must
-            // track hover with HoverHandlers (which don't accept) instead.
-            HoverHandler {
-                id: dropdownMenuHover
-                // This doesn't keep touch out: synthetic hover from touch is
-                // reported by the core pointer device (see touchUsed).
-                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                onHoveredChanged: {
-                    if (hovered) {
-                        dropdown.pointerVisitedMenu = true;
-                    }
-                }
-            }
-
-            // Touch users close the menu with its button instead. See the
-            // button's touch HoverHandler for why this is a HoverHandler.
-            HoverHandler {
-                acceptedDevices: PointerDevice.TouchScreen
-                onHoveredChanged: {
-                    if (hovered) {
-                        dropdown.touchUsed = true;
-                    }
-                }
-            }
-
-            Flickable {
-                id: dropdownMenuFlickable
-                anchors.fill: parent
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                contentWidth: width
-                contentHeight: dropdownMenuBody.implicitHeight
-
-                ScrollBar.vertical: ScrollBar {
-                    id: dropdownMenuScrollBar
-                    // Hover-enabled controls swallow hover events, which
-                    // would hide the pointer from dropdownMenuHover.
-                    hoverEnabled: false
-                    policy: dropdownMenuFlickable.contentHeight > dropdownMenuFlickable.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-                }
-
-                GridLayout {
-                    id: dropdownMenuBody
-                    width: dropdownMenuFlickable.width - (dropdownMenuScrollBar.policy === ScrollBar.AlwaysOn ? dropdownMenuScrollBar.width : 0)
-                    columns: 1
-                    columnSpacing: 0
-                    rowSpacing: 0
-                }
             }
         }
     }

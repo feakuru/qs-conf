@@ -94,152 +94,156 @@ DropdownMenu {
     }
 
     menuWidth: 450
-    menuContent: [
-        DropdownMenuHeader {
-            text: "Output"
-        },
-        VolumeMenuItem {
-            visible: volumeIndicator.sink !== null
-            node: volumeIndicator.sink
-            label: volumeIndicator.sink ? volumeIndicator.nodeName(volumeIndicator.sink) : ""
-            labelElide: Text.ElideMiddle
-            monitorPeaks: volumeIndicator.menuVisible
-            muteNavKey: "m"
-            extraNavKey: "o"
-            extraButtonIcon: volumeIndicator.outputDevices.length > 1 ? "right-left" : ""
-            extraButtonHighlighted: volumeIndicator.outputDevicesExpanded
-            extraButtonAction: () => {
-                volumeIndicator.outputDevicesExpanded = !volumeIndicator.outputDevicesExpanded;
-            }
-        },
-        DropdownMenuItem {
-            visible: volumeIndicator.sink === null
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(16)
-                color: AppConstants.mutedIconColor
-                text: "No output device"
-            }
-        },
-        ScrollingMenuList {
-            rowCount: volumeIndicator.outputDevicesExpanded ? outputDevicesRepeater.count : 0
-            maxVisibleRows: volumeIndicator.devicesShown
+    menuComponent: Component {
+        ColumnLayout {
+            spacing: 0
 
-            Repeater {
-                id: outputDevicesRepeater
-                model: ScriptModel {
-                    values: volumeIndicator.outputDevices
+            DropdownMenuHeader {
+                text: "Output"
+            }
+            VolumeMenuItem {
+                visible: volumeIndicator.sink !== null
+                node: volumeIndicator.sink
+                label: volumeIndicator.sink ? volumeIndicator.nodeName(volumeIndicator.sink) : ""
+                labelElide: Text.ElideMiddle
+                monitorPeaks: volumeIndicator.menuVisible
+                muteNavKey: "m"
+                extraNavKey: "o"
+                extraButtonIcon: volumeIndicator.outputDevices.length > 1 ? "right-left" : ""
+                extraButtonHighlighted: volumeIndicator.outputDevicesExpanded
+                extraButtonAction: () => {
+                    volumeIndicator.outputDevicesExpanded = !volumeIndicator.outputDevicesExpanded;
                 }
-                delegate: AudioDeviceMenuItem {
-                    required property var modelData
-                    node: modelData
-                    label: volumeIndicator.nodeName(modelData)
-                    isDefault: modelData === volumeIndicator.sink
-                    action: () => {
-                        Pipewire.preferredDefaultAudioSink = modelData;
+            }
+            DropdownMenuItem {
+                visible: volumeIndicator.sink === null
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(16)
+                    color: AppConstants.mutedIconColor
+                    text: "No output device"
+                }
+            }
+            ScrollingMenuList {
+                rowCount: volumeIndicator.outputDevicesExpanded ? outputDevicesRepeater.count : 0
+                maxVisibleRows: volumeIndicator.devicesShown
+
+                Repeater {
+                    id: outputDevicesRepeater
+                    model: ScriptModel {
+                        values: volumeIndicator.outputDevices
+                    }
+                    delegate: AudioDeviceMenuItem {
+                        required property var modelData
+                        node: modelData
+                        label: volumeIndicator.nodeName(modelData)
+                        isDefault: modelData === volumeIndicator.sink
+                        action: () => {
+                            Pipewire.preferredDefaultAudioSink = modelData;
+                        }
                     }
                 }
             }
-        },
-        DropdownMenuHeader {
-            text: "Input"
-        },
-        VolumeMenuItem {
-            visible: volumeIndicator.source !== null
-            node: volumeIndicator.source
-            label: volumeIndicator.source ? volumeIndicator.nodeName(volumeIndicator.source) : ""
-            labelElide: Text.ElideMiddle
-            isInput: true
-            monitorPeaks: volumeIndicator.menuVisible
-            muteNavKey: "n"
-            extraNavKey: "i"
-            extraButtonIcon: volumeIndicator.inputDevices.length > 1 ? "right-left" : ""
-            extraButtonHighlighted: volumeIndicator.inputDevicesExpanded
-            extraButtonAction: () => {
-                volumeIndicator.inputDevicesExpanded = !volumeIndicator.inputDevicesExpanded;
+            DropdownMenuHeader {
+                text: "Input"
             }
-        },
-        DropdownMenuItem {
-            visible: volumeIndicator.source === null
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(16)
-                color: AppConstants.mutedIconColor
-                text: "No input device"
-            }
-        },
-        ScrollingMenuList {
-            rowCount: volumeIndicator.inputDevicesExpanded ? inputDevicesRepeater.count : 0
-            maxVisibleRows: volumeIndicator.devicesShown
-
-            Repeater {
-                id: inputDevicesRepeater
-                model: ScriptModel {
-                    values: volumeIndicator.inputDevices
+            VolumeMenuItem {
+                visible: volumeIndicator.source !== null
+                node: volumeIndicator.source
+                label: volumeIndicator.source ? volumeIndicator.nodeName(volumeIndicator.source) : ""
+                labelElide: Text.ElideMiddle
+                isInput: true
+                monitorPeaks: volumeIndicator.menuVisible
+                muteNavKey: "n"
+                extraNavKey: "i"
+                extraButtonIcon: volumeIndicator.inputDevices.length > 1 ? "right-left" : ""
+                extraButtonHighlighted: volumeIndicator.inputDevicesExpanded
+                extraButtonAction: () => {
+                    volumeIndicator.inputDevicesExpanded = !volumeIndicator.inputDevicesExpanded;
                 }
-                delegate: AudioDeviceMenuItem {
-                    required property var modelData
-                    node: modelData
-                    label: volumeIndicator.nodeName(modelData)
-                    isDefault: modelData === volumeIndicator.source
-                    action: () => {
-                        Pipewire.preferredDefaultAudioSource = modelData;
+            }
+            DropdownMenuItem {
+                visible: volumeIndicator.source === null
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(16)
+                    color: AppConstants.mutedIconColor
+                    text: "No input device"
+                }
+            }
+            ScrollingMenuList {
+                rowCount: volumeIndicator.inputDevicesExpanded ? inputDevicesRepeater.count : 0
+                maxVisibleRows: volumeIndicator.devicesShown
+
+                Repeater {
+                    id: inputDevicesRepeater
+                    model: ScriptModel {
+                        values: volumeIndicator.inputDevices
+                    }
+                    delegate: AudioDeviceMenuItem {
+                        required property var modelData
+                        node: modelData
+                        label: volumeIndicator.nodeName(modelData)
+                        isDefault: modelData === volumeIndicator.source
+                        action: () => {
+                            Pipewire.preferredDefaultAudioSource = modelData;
+                        }
                     }
                 }
             }
-        },
-        DropdownMenuHeader {
-            text: "Playing"
-        },
-        DropdownMenuItem {
-            visible: volumeIndicator.playbackStreams.length === 0
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(16)
-                color: AppConstants.mutedIconColor
-                text: "Nothing is playing"
+            DropdownMenuHeader {
+                text: "Playing"
             }
-        },
-        ScrollingMenuList {
-            rowCount: playbackStreamsRepeater.count
-            maxVisibleRows: volumeIndicator.streamsShown
-
-            Repeater {
-                id: playbackStreamsRepeater
-                model: ScriptModel {
-                    values: volumeIndicator.playbackStreams
-                }
-                delegate: VolumeMenuItem {
-                    required property var modelData
-                    // The first row is at the top of the scroll area, but
-                    // still follows the rows above it.
-                    showSeparator: true
-                    node: modelData
-                    label: volumeIndicator.streamName(modelData)
-                    monitorPeaks: volumeIndicator.menuVisible
+            DropdownMenuItem {
+                visible: volumeIndicator.playbackStreams.length === 0
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(16)
+                    color: AppConstants.mutedIconColor
+                    text: "Nothing is playing"
                 }
             }
-        },
-        // Which apps are listening, e.g. to notice a forgotten call.
-        DropdownMenuHeader {
-            visible: volumeIndicator.recordingStreams.length > 0
-            text: "Recording"
-        },
-        ScrollingMenuList {
-            rowCount: recordingStreamsRepeater.count
-            maxVisibleRows: volumeIndicator.streamsShown
+            ScrollingMenuList {
+                rowCount: playbackStreamsRepeater.count
+                maxVisibleRows: volumeIndicator.streamsShown
 
-            Repeater {
-                id: recordingStreamsRepeater
-                model: ScriptModel {
-                    values: volumeIndicator.recordingStreams
+                Repeater {
+                    id: playbackStreamsRepeater
+                    model: ScriptModel {
+                        values: volumeIndicator.playbackStreams
+                    }
+                    delegate: VolumeMenuItem {
+                        required property var modelData
+                        // The first row is at the top of the scroll area, but
+                        // still follows the rows above it.
+                        showSeparator: true
+                        node: modelData
+                        label: volumeIndicator.streamName(modelData)
+                        monitorPeaks: volumeIndicator.menuVisible
+                    }
                 }
-                delegate: VolumeMenuItem {
-                    required property var modelData
-                    showSeparator: true
-                    node: modelData
-                    label: volumeIndicator.streamName(modelData)
-                    isInput: true
-                    monitorPeaks: volumeIndicator.menuVisible
+            }
+            // Which apps are listening, e.g. to notice a forgotten call.
+            DropdownMenuHeader {
+                visible: volumeIndicator.recordingStreams.length > 0
+                text: "Recording"
+            }
+            ScrollingMenuList {
+                rowCount: recordingStreamsRepeater.count
+                maxVisibleRows: volumeIndicator.streamsShown
+
+                Repeater {
+                    id: recordingStreamsRepeater
+                    model: ScriptModel {
+                        values: volumeIndicator.recordingStreams
+                    }
+                    delegate: VolumeMenuItem {
+                        required property var modelData
+                        showSeparator: true
+                        node: modelData
+                        label: volumeIndicator.streamName(modelData)
+                        isInput: true
+                        monitorPeaks: volumeIndicator.menuVisible
+                    }
                 }
             }
         }
-    ]
+    }
 }

@@ -81,12 +81,7 @@ ColumnLayout {
                 {
                     key: "iconShadowColor",
                     label: "Icon shadow",
-                    description: "Drop shadow under the icons"
-                },
-                {
-                    key: "iconOutlineColor",
-                    label: "Coloured icon outline",
-                    description: "Contour of coloured icons, e.g. Bluetooth and lights"
+                    description: "Separation around the icons"
                 }
             ]
         },

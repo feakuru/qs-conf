@@ -35,83 +35,87 @@ DropdownMenu {
 
     menuWidth: 450
     opensUpward: true
-    menuContent: [
-        DropdownMenuItem {
-            visible: !diskIndicator.detailsLoaded
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(16)
-                text: "…"
+    menuComponent: Component {
+        ColumnLayout {
+            spacing: 0
+
+            DropdownMenuItem {
+                visible: !diskIndicator.detailsLoaded
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(16)
+                    text: "…"
+                }
             }
-        },
-        Repeater {
-            model: diskIndicator.disks
-            delegate: ColumnLayout {
-                id: diskSection
-                required property var modelData
-                readonly property var diskStats: diskIndicator.diskStats[`disk:${modelData.name}`] || null
+            Repeater {
+                model: diskIndicator.disks
+                delegate: ColumnLayout {
+                    id: diskSection
+                    required property var modelData
+                    readonly property var diskStats: diskIndicator.diskStats[`disk:${modelData.name}`] || null
 
-                Layout.fillWidth: true
-                spacing: 0
+                    Layout.fillWidth: true
+                    spacing: 0
 
-                DropdownMenuHeader {
-                    text: diskSection.modelData.title
-                }
+                    DropdownMenuHeader {
+                        text: diskSection.modelData.title
+                    }
 
-                // Activity, for actual disks (not the "Other" group).
-                UsageMenuItem {
-                    visible: diskSection.modelData.name !== ""
-                    label: diskSection.diskStats ? diskSection.diskStats.label : "…"
-                    valueText: diskSection.diskStats ? diskSection.diskStats.value : ""
-                    percent: diskSection.diskStats ? diskSection.diskStats.percent : 0
-                }
+                    // Activity, for actual disks (not the "Other" group).
+                    UsageMenuItem {
+                        visible: diskSection.modelData.name !== ""
+                        label: diskSection.diskStats ? diskSection.diskStats.label : "…"
+                        valueText: diskSection.diskStats ? diskSection.diskStats.value : ""
+                        percent: diskSection.diskStats ? diskSection.diskStats.percent : 0
+                    }
 
-                Repeater {
-                    model: diskSection.modelData.mounts
-                    delegate: UsageMenuItem {
-                        required property var modelData
-                        readonly property var mountStats: diskIndicator.diskStats[`mount:${modelData.id}`] || null
+                    Repeater {
+                        model: diskSection.modelData.mounts
+                        delegate: UsageMenuItem {
+                            required property var modelData
+                            readonly property var mountStats: diskIndicator.diskStats[`mount:${modelData.id}`] || null
 
-                        label: modelData.label
-                        labelElide: Text.ElideMiddle
-                        valueText: mountStats ? mountStats.value : "…"
-                        detailLabel: modelData.details
-                        detailValueText: mountStats ? mountStats.detail : ""
-                        percent: mountStats ? mountStats.percent : 0
-                        barColor: percent >= diskIndicator.fullPercent ? AppConstants.dangerBarColor : AppConstants.memoryBarColor
+                            label: modelData.label
+                            labelElide: Text.ElideMiddle
+                            valueText: mountStats ? mountStats.value : "…"
+                            detailLabel: modelData.details
+                            detailValueText: mountStats ? mountStats.detail : ""
+                            percent: mountStats ? mountStats.percent : 0
+                            barColor: percent >= diskIndicator.fullPercent ? AppConstants.dangerBarColor : AppConstants.memoryBarColor
+                        }
                     }
                 }
             }
-        },
-        DropdownMenuHeader {
-            // Other users' processes, including root's, can't be inspected.
-            text: "Top processes (yours)"
-        },
-        ScrollingMenuList {
-            rowCount: processesRepeater.count
-            maxVisibleRows: diskIndicator.topProcessesShown
+            DropdownMenuHeader {
+                // Other users' processes, including root's, can't be inspected.
+                text: "Top processes (yours)"
+            }
+            ScrollingMenuList {
+                rowCount: processesRepeater.count
+                maxVisibleRows: diskIndicator.topProcessesShown
 
-            Repeater {
-                id: processesRepeater
-                // At least `topProcessesShown` rows, so the menu keeps its size
-                // while few processes do I/O. Keyed on the number of rows only,
-                // so rows are only recreated when it changes; their values are
-                // swapped in place.
-                model: Math.max(diskIndicator.topProcessesShown, Math.min(diskIndicator.topProcesses.length, diskIndicator.topProcessesMax))
-                delegate: UsageMenuItem {
-                    required property int index
-                    readonly property var processInfo: diskIndicator.topProcesses[index] || null
-                    readonly property bool showsEmptyHint: index === 0 && diskIndicator.detailsLoaded && diskIndicator.topProcesses.length === 0
-                    // The first row is at the top of the scroll area, but
-                    // still follows the rows above it.
-                    showSeparator: true
-                    label: processInfo ? processInfo.name : showsEmptyHint ? "No disk I/O" : diskIndicator.detailsLoaded ? "" : "…"
-                    labelColor: showsEmptyHint ? AppConstants.mutedIconColor : AppConstants.styledTextColor
-                    valueText: processInfo ? processInfo.value : ""
-                    percent: processInfo ? processInfo.percent : 0
+                Repeater {
+                    id: processesRepeater
+                    // At least `topProcessesShown` rows, so the menu keeps its size
+                    // while few processes do I/O. Keyed on the number of rows only,
+                    // so rows are only recreated when it changes; their values are
+                    // swapped in place.
+                    model: Math.max(diskIndicator.topProcessesShown, Math.min(diskIndicator.topProcesses.length, diskIndicator.topProcessesMax))
+                    delegate: UsageMenuItem {
+                        required property int index
+                        readonly property var processInfo: diskIndicator.topProcesses[index] || null
+                        readonly property bool showsEmptyHint: index === 0 && diskIndicator.detailsLoaded && diskIndicator.topProcesses.length === 0
+                        // The first row is at the top of the scroll area, but
+                        // still follows the rows above it.
+                        showSeparator: true
+                        label: processInfo ? processInfo.name : showsEmptyHint ? "No disk I/O" : diskIndicator.detailsLoaded ? "" : "…"
+                        labelColor: showsEmptyHint ? AppConstants.mutedIconColor : AppConstants.styledTextColor
+                        valueText: processInfo ? processInfo.value : ""
+                        percent: processInfo ? processInfo.percent : 0
+                    }
                 }
             }
         }
-    ]
+    }
 
     DaemonTopic {
         id: diskTopic

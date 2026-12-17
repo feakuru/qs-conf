@@ -41,85 +41,89 @@ DropdownMenu {
 
     menuWidth: 450
     opensUpward: true
-    menuContent: [
-        DropdownMenuItem {
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(18)
-                text: {
-                    if (ramMenu.memoryText === "") {
-                        return "…";
+    menuComponent: Component {
+        ColumnLayout {
+            spacing: 0
+
+            DropdownMenuItem {
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(18)
+                    text: {
+                        if (ramMenu.memoryText === "") {
+                            return "…";
+                        }
+                        let result = `RAM ${ramMenu.memoryText}`;
+                        if (ramMenu.swapText !== "") {
+                            result += ` · swap ${ramMenu.swapText}`;
+                        }
+                        return result;
                     }
-                    let result = `RAM ${ramMenu.memoryText}`;
-                    if (ramMenu.swapText !== "") {
-                        result += ` · swap ${ramMenu.swapText}`;
-                    }
-                    return result;
                 }
             }
-        },
-        DropdownMenuHeader {
-            text: "Top processes"
-        },
-        Repeater {
-            // A fixed number of rows that only have their values swapped, so
-            // hovering and the menu size stay stable between samples.
-            model: ramMenu.topProcessCount
-            delegate: UsageMenuItem {
-                readonly property var processInfo: ramMenu.topProcesses[index] || null
-                barColor: AppConstants.memoryBarColor
-                label: processInfo ? processInfo.name : "…"
-                valueText: processInfo ? processInfo.value : ""
-                percent: processInfo ? processInfo.percent : 0
+            DropdownMenuHeader {
+                text: "Top processes"
             }
-        },
-        DropdownMenuHeader {
-            text: ramMenu.memorySlotsTotal > 0 ? `Memory modules (${ramMenu.memoryModules.length}/${ramMenu.memorySlotsTotal} slots used)` : "Memory modules"
-        },
-        DropdownMenuItem {
-            visible: ramMenu.memoryModules.length === 0
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(16)
-                text: ramMenu.memoryModulesLoaded ? "Module info unavailable" : "…"
+            Repeater {
+                // A fixed number of rows that only have their values swapped, so
+                // hovering and the menu size stay stable between samples.
+                model: ramMenu.topProcessCount
+                delegate: UsageMenuItem {
+                    readonly property var processInfo: ramMenu.topProcesses[index] || null
+                    barColor: AppConstants.memoryBarColor
+                    label: processInfo ? processInfo.name : "…"
+                    valueText: processInfo ? processInfo.value : ""
+                    percent: processInfo ? processInfo.percent : 0
+                }
             }
-        },
-        Repeater {
-            // Only set once at startup, so these are never recreated.
-            model: ramMenu.memoryModules
-            delegate: DropdownMenuItem {
-                Layout.preferredHeight: moduleInfoColumn.implicitHeight + 16
+            DropdownMenuHeader {
+                text: ramMenu.memorySlotsTotal > 0 ? `Memory modules (${ramMenu.memoryModules.length}/${ramMenu.memorySlotsTotal} slots used)` : "Memory modules"
+            }
+            DropdownMenuItem {
+                visible: ramMenu.memoryModules.length === 0
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(16)
+                    text: ramMenu.memoryModulesLoaded ? "Module info unavailable" : "…"
+                }
+            }
+            Repeater {
+                // Only set once at startup, so these are never recreated.
+                model: ramMenu.memoryModules
+                delegate: DropdownMenuItem {
+                    Layout.preferredHeight: moduleInfoColumn.implicitHeight + 16
 
-                Column {
-                    id: moduleInfoColumn
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12
-                    anchors.right: parent.right
-                    anchors.rightMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
+                    Column {
+                        id: moduleInfoColumn
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
 
-                    StyledText {
-                        anchors.centerIn: undefined
-                        width: parent.width
-                        font.pixelSize: AppConstants.fontSize(16)
-                        horizontalAlignment: Text.AlignLeft
-                        elide: Text.ElideRight
-                        text: `${modelData.slot}: ${modelData.summary}`
-                    }
+                        StyledText {
+                            anchors.centerIn: undefined
+                            width: parent.width
+                            font.pixelSize: AppConstants.fontSize(16)
+                            horizontalAlignment: Text.AlignLeft
+                            elide: Text.ElideRight
+                            text: `${modelData.slot}: ${modelData.summary}`
+                        }
 
-                    StyledText {
-                        anchors.centerIn: undefined
-                        width: parent.width
-                        visible: modelData.details !== ""
-                        font.pixelSize: AppConstants.fontSize(14)
-                        color: AppConstants.mutedIconColor
-                        horizontalAlignment: Text.AlignLeft
-                        elide: Text.ElideRight
-                        text: modelData.details
+                        StyledText {
+                            anchors.centerIn: undefined
+                            width: parent.width
+                            visible: modelData.details !== ""
+                            font.pixelSize: AppConstants.fontSize(14)
+                            color: AppConstants.mutedIconColor
+                            horizontalAlignment: Text.AlignLeft
+                            elide: Text.ElideRight
+                            text: modelData.details
+                        }
                     }
                 }
             }
         }
-    ]
+    }
 
     DaemonTopic {
         id: ramDetailsTopic

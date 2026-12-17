@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 
 DropdownMenu {
@@ -18,7 +19,7 @@ DropdownMenu {
     // A vpn.up/vpn.down call is pending.
     property bool toggling: false
 
-    toggleIconColor: activeVpnConnections.length > 0 ? AppConstants.indicatorOnColor : AppConstants.indicatorOffColor
+    toggleIconColor: activeVpnConnections.length > 0 ? AppConstants.indicatorOnColor : AppConstants.iconColor
     toggleIconSource: Qt.resolvedUrl("assets/icons/fontawesome/solid/shield-halved.svg")
 
     toggleTextFont.pixelSize: AppConstants.fontSize(16)
@@ -71,37 +72,41 @@ DropdownMenu {
         }
     }
 
-    menuContent: [
-        DropdownMenuItem {
-            visible: vpnIndicator.vpnConnections.length === 0
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(18)
-                text: vpnIndicator.vpnStatus ? "No VPN connections configured" : "…"
-            }
-        },
-        Repeater {
-            model: vpnIndicator.vpnConnections
-            delegate: UsageMenuItem {
-                // The bar is this connection's share of all VPN traffic.
-                readonly property var traffic: vpnIndicator.vpnTraffic[modelData.uuid] || null
-                action: () => {
-                    vpnIndicator.toggleConnection(modelData);
+    menuComponent: Component {
+        ColumnLayout {
+            spacing: 0
+
+            DropdownMenuItem {
+                visible: vpnIndicator.vpnConnections.length === 0
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(18)
+                    text: vpnIndicator.vpnStatus ? "No VPN connections configured" : "…"
                 }
-                label: modelData.name
-                labelColor: modelData.active ? AppConstants.indicatorOnColor : AppConstants.styledTextColor
-                percent: modelData.state === "activated" && traffic ? traffic.percent : 0
-                valueText: {
-                    switch (modelData.state) {
-                    case "activating":
-                        return "connecting…";
-                    case "deactivating":
-                        return "disconnecting…";
-                    case "activated":
-                        return traffic ? traffic.value : "…";
+            }
+            Repeater {
+                model: vpnIndicator.vpnConnections
+                delegate: UsageMenuItem {
+                    // The bar is this connection's share of all VPN traffic.
+                    readonly property var traffic: vpnIndicator.vpnTraffic[modelData.uuid] || null
+                    action: () => {
+                        vpnIndicator.toggleConnection(modelData);
                     }
-                    return "";
+                    label: modelData.name
+                    labelColor: modelData.active ? AppConstants.indicatorOnColor : AppConstants.styledTextColor
+                    percent: modelData.state === "activated" && traffic ? traffic.percent : 0
+                    valueText: {
+                        switch (modelData.state) {
+                        case "activating":
+                            return "connecting…";
+                        case "deactivating":
+                            return "disconnecting…";
+                        case "activated":
+                            return traffic ? traffic.value : "…";
+                        }
+                        return "";
+                    }
                 }
             }
         }
-    ]
+    }
 }

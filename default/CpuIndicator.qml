@@ -45,34 +45,38 @@ DropdownMenu {
 
     menuWidth: 400
     opensUpward: true
-    menuContent: [
-        DropdownMenuItem {
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(18)
-                color: cpuIndicator.temperature && cpuIndicator.temperature.hot ? AppConstants.dangerColor : AppConstants.styledTextColor
-                text: {
-                    if (!cpuIndicator.cpuDetails) {
-                        return "…";
+    menuComponent: Component {
+        ColumnLayout {
+            spacing: 0
+
+            DropdownMenuItem {
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(18)
+                    color: cpuIndicator.temperature && cpuIndicator.temperature.hot ? AppConstants.dangerColor : AppConstants.styledTextColor
+                    text: {
+                        if (!cpuIndicator.cpuDetails) {
+                            return "…";
+                        }
+                        return cpuIndicator.temperature ? cpuIndicator.temperature.text : "Temperature: n/a";
                     }
-                    return cpuIndicator.temperature ? cpuIndicator.temperature.text : "Temperature: n/a";
                 }
             }
-        },
-        DropdownMenuHeader {
-            text: "Top processes"
-        },
-        Repeater {
-            // A fixed number of rows that only have their values swapped, so
-            // hovering and the menu size stay stable between samples.
-            model: cpuIndicator.topProcessCount
-            delegate: UsageMenuItem {
-                readonly property var processInfo: cpuIndicator.topProcesses[index] || null
-                label: processInfo ? processInfo.name : "…"
-                valueText: processInfo ? processInfo.value : ""
-                percent: processInfo ? processInfo.percent : 0
+            DropdownMenuHeader {
+                text: "Top processes"
+            }
+            Repeater {
+                // A fixed number of rows that only have their values swapped, so
+                // hovering and the menu size stay stable between samples.
+                model: cpuIndicator.topProcessCount
+                delegate: UsageMenuItem {
+                    readonly property var processInfo: cpuIndicator.topProcesses[index] || null
+                    label: processInfo ? processInfo.name : "…"
+                    valueText: processInfo ? processInfo.value : ""
+                    percent: processInfo ? processInfo.percent : 0
+                }
             }
         }
-    ]
+    }
 
     DaemonTopic {
         id: cpuDetailsTopic

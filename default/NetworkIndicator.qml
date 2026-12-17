@@ -185,162 +185,166 @@ DropdownMenu {
         active: netIndicator.menuVisible
     }
 
-    menuContent: [
-        DropdownMenuHeader {
-            visible: !netIndicator.interfacesLoaded || netIndicator.interfaces.length > 0 || netIndicator.notConnected
-            text: "Interfaces"
-        },
-        UsageMenuItem {
-            // A placeholder for the active interface's row while the first
-            // rates are being measured.
-            visible: !netIndicator.interfacesLoaded && !netIndicator.notConnected
-            label: "…"
-        },
-        DropdownMenuItem {
-            visible: netIndicator.notConnected
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(16)
-                color: AppConstants.mutedIconColor
-                text: "Not connected"
-            }
-        },
-        Repeater {
-            // A count, not the array: rows are only recreated when an
-            // interface starts or stops having traffic, not every second.
-            model: netIndicator.interfaces.length
-            delegate: UsageMenuItem {
-                readonly property var interfaceInfo: netIndicator.interfaces[index] || null
-                // Interface names can be long, and their end tells them apart.
-                labelElide: Text.ElideMiddle
-                label: interfaceInfo ? interfaceInfo.name : ""
-                labelSuffix: interfaceInfo && interfaceInfo.active ? "[active]" : ""
-                valueText: interfaceInfo ? interfaceInfo.value : ""
-            }
-        },
-        DropdownMenuHeader {
-            text: "Top processes"
-        },
-        DropdownMenuItem {
-            // nethogs has nothing to monitor then, and fails with a long message.
-            visible: netIndicator.notConnected
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(16)
-                color: AppConstants.mutedIconColor
-                text: "No active interface to monitor"
-            }
-        },
-        DropdownMenuItem {
-            visible: netIndicator.processesError !== "" && !netIndicator.notConnected
-            Layout.preferredHeight: processesErrorText.implicitHeight + 16
+    menuComponent: Component {
+        ColumnLayout {
+            spacing: 0
 
-            StyledText {
-                id: processesErrorText
-                anchors.centerIn: undefined
-                anchors.left: parent.left
-                anchors.leftMargin: 12
-                anchors.right: parent.right
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: AppConstants.fontSize(16)
-                color: AppConstants.dangerColor
-                wrapMode: Text.Wrap
-                text: `${netIndicator.processesError} (see README for nethogs setup)`
+            DropdownMenuHeader {
+                visible: !netIndicator.interfacesLoaded || netIndicator.interfaces.length > 0 || netIndicator.notConnected
+                text: "Interfaces"
             }
-        },
-        Repeater {
-            // A fixed number of rows that only have their values swapped, so
-            // hovering and the menu size stay stable between samples.
-            model: netIndicator.processesError === "" && !netIndicator.notConnected ? netIndicator.topProcessCount : 0
-            delegate: UsageMenuItem {
-                readonly property var processInfo: netIndicator.topProcesses[index] || null
-                // Often only a few processes are using the network.
-                label: processInfo ? processInfo.name : netIndicator.processesLoaded ? "" : "…"
-                valueText: processInfo ? processInfo.value : ""
-                percent: processInfo ? processInfo.percent : 0
+            UsageMenuItem {
+                // A placeholder for the active interface's row while the first
+                // rates are being measured.
+                visible: !netIndicator.interfacesLoaded && !netIndicator.notConnected
+                label: "…"
             }
-        },
-        DropdownMenuHeader {
-            visible: netIndicator.wifiAvailable
-            text: "Wi-Fi"
-        },
-        DropdownMenuItem {
-            visible: netIndicator.wifiAvailable
-            navKey: "w"
-            action: () => {
-                if (Networking.wifiHardwareEnabled) {
-                    Networking.wifiEnabled = !Networking.wifiEnabled;
+            DropdownMenuItem {
+                visible: netIndicator.notConnected
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(16)
+                    color: AppConstants.mutedIconColor
+                    text: "Not connected"
                 }
             }
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(18)
-                text: {
-                    if (!Networking.wifiHardwareEnabled) {
-                        return "Blocked by hardware switch";
-                    }
-                    return netIndicator.wifiEnabled ? "On · click to turn off" : "Off · click to turn on";
-                }
-            }
-            WindowActionButton {
-                visible: netIndicator.wifiEnabled
-                anchors.right: parent.right
-                anchors.rightMargin: 6
-                anchors.verticalCenter: parent.verticalCenter
-                iconName: "arrows-rotate"
-                highlighted: netIndicator.wifiRescanning
-                navKey: "r"
-                action: () => netIndicator.rescanWifi()
-            }
-        },
-        DropdownMenuItem {
-            visible: netIndicator.wifiError !== ""
-            Layout.preferredHeight: wifiErrorText.implicitHeight + 16
-            action: () => {
-                netIndicator.wifiError = "";
-            }
-
-            StyledText {
-                id: wifiErrorText
-                anchors.centerIn: undefined
-                anchors.left: parent.left
-                anchors.leftMargin: 12
-                anchors.right: parent.right
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: AppConstants.fontSize(16)
-                color: AppConstants.dangerColor
-                wrapMode: Text.Wrap
-                text: netIndicator.wifiError
-            }
-        },
-        DropdownMenuItem {
-            visible: netIndicator.wifiEnabled && netIndicator.wifiNetworks.length === 0
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(16)
-                color: AppConstants.mutedIconColor
-                text: "Scanning…"
-            }
-        },
-        ScrollingMenuList {
-            rowCount: wifiNetworksRepeater.count
-            maxVisibleRows: netIndicator.wifiNetworksShown
-
             Repeater {
-                id: wifiNetworksRepeater
-                // ScriptModel keeps the rows of networks that are still
-                // listed, so re-sorting doesn't recreate them.
-                model: ScriptModel {
-                    values: netIndicator.wifiNetworks
+                // A count, not the array: rows are only recreated when an
+                // interface starts or stops having traffic, not every second.
+                model: netIndicator.interfaces.length
+                delegate: UsageMenuItem {
+                    readonly property var interfaceInfo: netIndicator.interfaces[index] || null
+                    // Interface names can be long, and their end tells them apart.
+                    labelElide: Text.ElideMiddle
+                    label: interfaceInfo ? interfaceInfo.name : ""
+                    labelSuffix: interfaceInfo && interfaceInfo.active ? "[active]" : ""
+                    valueText: interfaceInfo ? interfaceInfo.value : ""
                 }
-                delegate: WifiNetworkMenuItem {
-                    required property var modelData
-                    // The first row is at the top of the scroll area, but
-                    // still follows the rows above it.
-                    showSeparator: true
-                    network: modelData
-                    action: () => netIndicator.toggleWifiNetwork(modelData)
-                    forgetAction: () => modelData.forget()
+            }
+            DropdownMenuHeader {
+                text: "Top processes"
+            }
+            DropdownMenuItem {
+                // nethogs has nothing to monitor then, and fails with a long message.
+                visible: netIndicator.notConnected
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(16)
+                    color: AppConstants.mutedIconColor
+                    text: "No active interface to monitor"
+                }
+            }
+            DropdownMenuItem {
+                visible: netIndicator.processesError !== "" && !netIndicator.notConnected
+                Layout.preferredHeight: processesErrorText.implicitHeight + 16
+
+                StyledText {
+                    id: processesErrorText
+                    anchors.centerIn: undefined
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: AppConstants.fontSize(16)
+                    color: AppConstants.dangerColor
+                    wrapMode: Text.Wrap
+                    text: `${netIndicator.processesError} (see README for nethogs setup)`
+                }
+            }
+            Repeater {
+                // A fixed number of rows that only have their values swapped, so
+                // hovering and the menu size stay stable between samples.
+                model: netIndicator.processesError === "" && !netIndicator.notConnected ? netIndicator.topProcessCount : 0
+                delegate: UsageMenuItem {
+                    readonly property var processInfo: netIndicator.topProcesses[index] || null
+                    // Often only a few processes are using the network.
+                    label: processInfo ? processInfo.name : netIndicator.processesLoaded ? "" : "…"
+                    valueText: processInfo ? processInfo.value : ""
+                    percent: processInfo ? processInfo.percent : 0
+                }
+            }
+            DropdownMenuHeader {
+                visible: netIndicator.wifiAvailable
+                text: "Wi-Fi"
+            }
+            DropdownMenuItem {
+                visible: netIndicator.wifiAvailable
+                navKey: "w"
+                action: () => {
+                    if (Networking.wifiHardwareEnabled) {
+                        Networking.wifiEnabled = !Networking.wifiEnabled;
+                    }
+                }
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(18)
+                    text: {
+                        if (!Networking.wifiHardwareEnabled) {
+                            return "Blocked by hardware switch";
+                        }
+                        return netIndicator.wifiEnabled ? "On · click to turn off" : "Off · click to turn on";
+                    }
+                }
+                WindowActionButton {
+                    visible: netIndicator.wifiEnabled
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    iconName: "arrows-rotate"
+                    highlighted: netIndicator.wifiRescanning
+                    navKey: "r"
+                    action: () => netIndicator.rescanWifi()
+                }
+            }
+            DropdownMenuItem {
+                visible: netIndicator.wifiError !== ""
+                Layout.preferredHeight: wifiErrorText.implicitHeight + 16
+                action: () => {
+                    netIndicator.wifiError = "";
+                }
+
+                StyledText {
+                    id: wifiErrorText
+                    anchors.centerIn: undefined
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: AppConstants.fontSize(16)
+                    color: AppConstants.dangerColor
+                    wrapMode: Text.Wrap
+                    text: netIndicator.wifiError
+                }
+            }
+            DropdownMenuItem {
+                visible: netIndicator.wifiEnabled && netIndicator.wifiNetworks.length === 0
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(16)
+                    color: AppConstants.mutedIconColor
+                    text: "Scanning…"
+                }
+            }
+            ScrollingMenuList {
+                rowCount: wifiNetworksRepeater.count
+                maxVisibleRows: netIndicator.wifiNetworksShown
+
+                Repeater {
+                    id: wifiNetworksRepeater
+                    // ScriptModel keeps the rows of networks that are still
+                    // listed, so re-sorting doesn't recreate them.
+                    model: ScriptModel {
+                        values: netIndicator.wifiNetworks
+                    }
+                    delegate: WifiNetworkMenuItem {
+                        required property var modelData
+                        // The first row is at the top of the scroll area, but
+                        // still follows the rows above it.
+                        showSeparator: true
+                        network: modelData
+                        action: () => netIndicator.toggleWifiNetwork(modelData)
+                        forgetAction: () => modelData.forget()
+                    }
                 }
             }
         }
-    ]
+    }
 }

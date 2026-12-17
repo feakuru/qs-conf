@@ -118,120 +118,122 @@ DropdownMenu {
 
     toggleIconSource: Qt.resolvedUrl("assets/icons/fontawesome/solid/lightbulb.svg")
     toggleIconColor: Lights.power && Lights.blockedBy === "" ? AppConstants.indicatorOnColor : AppConstants.indicatorOffColor
-    toggleIconOutlineColor: Lights.power ? AppConstants.iconOutlineColor : "transparent"
-    toggleIconOutlineWidth: AppConstants.iconOutlineWidth
 
-    menuContent: [
-        // Calls still work while blocked: the daemon keeps the settings and
-        // applies them once OpenRGB has exited.
-        DropdownMenuItem {
-            visible: Lights.blockedBy !== ""
-            implicitHeight: blockedText.implicitHeight + 16
-
-            StyledText {
-                id: blockedText
-                anchors.centerIn: undefined
-                anchors.fill: parent
-                anchors.margins: 8
-                font.pixelSize: AppConstants.fontSize(14)
-                color: AppConstants.dangerColor
-                wrapMode: Text.WordWrap
-                text: Lights.blockedBy === "openrgb" ? "OpenRGB is running, so nothing reaches the lights. Changes are kept and applied once it exits." : `Blocked by ${Lights.blockedBy}: changes are kept and applied later.`
-            }
-        },
-        DropdownMenuItem {
-            visible: Lights.lastError !== ""
-            implicitHeight: errorText.implicitHeight + 16
-            action: () => Lights.lastError = ""
-
-            StyledText {
-                id: errorText
-                anchors.centerIn: undefined
-                anchors.fill: parent
-                anchors.margins: 8
-                font.pixelSize: AppConstants.fontSize(14)
-                color: AppConstants.dangerColor
-                wrapMode: Text.WordWrap
-                textFormat: Text.PlainText
-                text: `${Lights.lastError} (click to dismiss)`
-            }
-        },
-        ToggleMenuItem {
-            text: Lights.power ? "Lights on" : "Lights off"
-            checked: Lights.power
-            navKey: "p"
-            toggle: () => Lights.setPower(!Lights.power)
-        },
-        SliderMenuItem {
-            iconName: "sun"
-            value: Lights.brightness
-            onMoved: value => Lights.setBrightness(value)
-        },
-        RowLayout {
-            Layout.fillWidth: true
-            visible: lightsMenu.pages.length > 1
+    menuComponent: Component {
+        ColumnLayout {
             spacing: 0
 
-            Repeater {
-                model: lightsMenu.pages
-                delegate: TabMenuItem {
-                    required property var modelData
-                    iconName: modelData.iconName
-                    text: modelData.text
-                    selected: lightsMenu.page === modelData.key
-                    action: () => lightsMenu.page = modelData.key
+            // Calls still work while blocked: the daemon keeps the settings and
+            // applies them once OpenRGB has exited.
+            DropdownMenuItem {
+                visible: Lights.blockedBy !== ""
+                implicitHeight: blockedText.implicitHeight + 16
+
+                StyledText {
+                    id: blockedText
+                    anchors.centerIn: undefined
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    font.pixelSize: AppConstants.fontSize(14)
+                    color: AppConstants.dangerColor
+                    wrapMode: Text.WordWrap
+                    text: Lights.blockedBy === "openrgb" ? "OpenRGB is running, so nothing reaches the lights. Changes are kept and applied once it exits." : `Blocked by ${Lights.blockedBy}: changes are kept and applied later.`
                 }
             }
-        },
-        ColumnLayout {
-            Layout.fillWidth: true
-            visible: lightsMenu.page === "zones"
-            spacing: 0
-            // Changes still apply while blocked, they just don't show yet.
-            opacity: Lights.blockedBy !== "" ? 0.6 : 1
+            DropdownMenuItem {
+                visible: Lights.lastError !== ""
+                implicitHeight: errorText.implicitHeight + 16
+                action: () => Lights.lastError = ""
 
-            DropdownMenuHeader {
-                text: "Zones"
+                StyledText {
+                    id: errorText
+                    anchors.centerIn: undefined
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    font.pixelSize: AppConstants.fontSize(14)
+                    color: AppConstants.dangerColor
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
+                    text: `${Lights.lastError} (click to dismiss)`
+                }
             }
-
-            ScrollingMenuList {
-                rowCount: targetsRepeater.count
-                maxVisibleRows: 10
+            ToggleMenuItem {
+                text: Lights.power ? "Lights on" : "Lights off"
+                checked: Lights.power
+                navKey: "p"
+                toggle: () => Lights.setPower(!Lights.power)
+            }
+            SliderMenuItem {
+                iconName: "sun"
+                value: Lights.brightness
+                onMoved: value => Lights.setBrightness(value)
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                visible: lightsMenu.pages.length > 1
+                spacing: 0
 
                 Repeater {
-                    id: targetsRepeater
-                    // Keys, so that rows are only recreated when the list
-                    // of zones changes, not on every update.
-                    model: ScriptModel {
-                        values: lightsMenu.targets.map(target => target.key)
-                    }
-                    delegate: LightsTargetMenuItem {
-                        id: targetRow
-                        required property string modelData
-                        readonly property var target: lightsMenu.targetsByKey[modelData] ?? null
-                        showSeparator: true
-                        iconName: target?.iconName ?? "lightbulb"
-                        text: target?.name ?? ""
-                        detailText: target?.detail ?? ""
-                        indent: target?.indent ?? 0
-                        selected: lightsMenu.selectedTarget?.key === modelData
-                        setting: lightsMenu.settingOf(target)
-                        emptyText: target?.kind === "zone" ? "not set" : "mixed"
-                        canIdentify: target?.kind === "zone" && Lights.canIdentify(target.zone)
-                        identifying: target?.kind === "zone" && Lights.identifying === target.zone
-                        identifyAction: () => Lights.identify(targetRow.target.zone, lightsMenu.identifySeconds)
-                        action: () => lightsMenu.selectedKey = targetRow.modelData
+                    model: lightsMenu.pages
+                    delegate: TabMenuItem {
+                        required property var modelData
+                        iconName: modelData.iconName
+                        text: modelData.text
+                        selected: lightsMenu.page === modelData.key
+                        action: () => lightsMenu.page = modelData.key
                     }
                 }
             }
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: lightsMenu.page === "zones"
+                spacing: 0
+                // Changes still apply while blocked, they just don't show yet.
+                opacity: Lights.blockedBy !== "" ? 0.6 : 1
 
-            LightsSettingEditor {
-                title: lightsMenu.selectedTarget?.name ?? ""
-                subject: lightsMenu.selectedTarget?.key ?? ""
-                effects: Lights.effectsFor(lightsMenu.selectedTarget?.zones ?? [])
-                setting: lightsMenu.settingOf(lightsMenu.selectedTarget)
-                onEdited: setting => lightsMenu.apply(lightsMenu.selectedTarget, setting)
+                DropdownMenuHeader {
+                    text: "Zones"
+                }
+
+                ScrollingMenuList {
+                    rowCount: targetsRepeater.count
+                    maxVisibleRows: 10
+
+                    Repeater {
+                        id: targetsRepeater
+                        // Keys, so that rows are only recreated when the list
+                        // of zones changes, not on every update.
+                        model: ScriptModel {
+                            values: lightsMenu.targets.map(target => target.key)
+                        }
+                        delegate: LightsTargetMenuItem {
+                            id: targetRow
+                            required property string modelData
+                            readonly property var target: lightsMenu.targetsByKey[modelData] ?? null
+                            showSeparator: true
+                            iconName: target?.iconName ?? "lightbulb"
+                            text: target?.name ?? ""
+                            detailText: target?.detail ?? ""
+                            indent: target?.indent ?? 0
+                            selected: lightsMenu.selectedTarget?.key === modelData
+                            setting: lightsMenu.settingOf(target)
+                            emptyText: target?.kind === "zone" ? "not set" : "mixed"
+                            canIdentify: target?.kind === "zone" && Lights.canIdentify(target.zone)
+                            identifying: target?.kind === "zone" && Lights.identifying === target.zone
+                            identifyAction: () => Lights.identify(targetRow.target.zone, lightsMenu.identifySeconds)
+                            action: () => lightsMenu.selectedKey = targetRow.modelData
+                        }
+                    }
+                }
+
+                LightsSettingEditor {
+                    title: lightsMenu.selectedTarget?.name ?? ""
+                    subject: lightsMenu.selectedTarget?.key ?? ""
+                    effects: Lights.effectsFor(lightsMenu.selectedTarget?.zones ?? [])
+                    setting: lightsMenu.settingOf(lightsMenu.selectedTarget)
+                    onEdited: setting => lightsMenu.apply(lightsMenu.selectedTarget, setting)
+                }
             }
         }
-    ]
+    }
 }

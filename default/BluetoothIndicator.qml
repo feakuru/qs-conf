@@ -148,9 +148,7 @@ DropdownMenu {
         bluetoothIndicator.pairingDevice = null;
     }
 
-    toggleIconColor: adapterEnabled ? AppConstants.bluetoothColor : AppConstants.indicatorOffColor
-    toggleIconOutlineColor: adapterEnabled ? AppConstants.iconOutlineColor : "transparent"
-    toggleIconOutlineWidth: AppConstants.iconOutlineWidth
+    toggleIconColor: adapterEnabled ? AppConstants.bluetoothColor : AppConstants.iconColor
     // The glyph is a narrow oval, so it looks smaller than the other icons at the same size.
     toggleIconSize: 32
     toggleIconSource: Qt.resolvedUrl("assets/icons/fontawesome/brands/bluetooth.svg")
@@ -198,116 +196,120 @@ DropdownMenu {
     }
 
     menuWidth: 450
-    menuContent: [
-        RowLayout {
-            Layout.fillWidth: true
+    menuComponent: Component {
+        ColumnLayout {
             spacing: 0
 
-            IconMenuItem {
-                iconNames: ["power-off"]
-                iconColor: bluetoothIndicator.adapterEnabled ? AppConstants.bluetoothColor : AppConstants.mutedIconColor
-                textPixelSize: 15
-                navKey: "p"
-                action: () => bluetoothIndicator.toggleAdapter()
-                text: {
-                    let adapter = bluetoothIndicator.adapter;
-                    if (!adapter) {
-                        return "no adapter";
-                    }
-                    if (bluetoothIndicator.enableAfterUnblock) {
-                        return "turning on…";
-                    }
-                    switch (adapter.state) {
-                    case BluetoothAdapterState.Blocked:
-                        // A soft block is just "off" as far as the user is concerned.
-                        return bluetoothIndicator.hardBlocked ? "hardware blocked" : "bluetooth off";
-                    case BluetoothAdapterState.Enabling:
-                        return "turning on…";
-                    case BluetoothAdapterState.Disabling:
-                        return "turning off…";
-                    }
-                    return adapter.enabled ? "bluetooth on" : "bluetooth off";
-                }
-            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 0
 
-            Separator {
-                thickness: 1
-            }
-
-            // Stays in place (dimmed) while the adapter is off, so the row
-            // doesn't change its layout.
-            IconMenuItem {
-                enabled: bluetoothIndicator.adapterEnabled
-                opacity: enabled ? 1 : 0.5
-                iconNames: ["magnifying-glass"]
-                iconColor: bluetoothIndicator.adapterDiscovering ? AppConstants.bluetoothColor : AppConstants.iconColor
-                text: bluetoothIndicator.adapterDiscovering ? "searching…" : "find devices"
-                textPixelSize: 15
-                navKey: "f"
-                action: () => bluetoothIndicator.toggleDiscovery()
-            }
-        },
-        DropdownMenuHeader {
-            visible: bluetoothIndicator.pairedDevices.length > 0
-            text: "Devices"
-        },
-        ScrollingMenuList {
-            rowCount: pairedDevicesRepeater.count
-            maxVisibleRows: bluetoothIndicator.devicesShown
-
-            Repeater {
-                id: pairedDevicesRepeater
-                // ScriptModel keeps the rows of devices that are still listed,
-                // so re-sorting doesn't recreate them.
-                model: ScriptModel {
-                    values: bluetoothIndicator.pairedDevices
-                }
-                delegate: BluetoothDeviceMenuItem {
-                    required property var modelData
-                    // The first row is at the top of the scroll area, but
-                    // still follows the rows above it.
-                    showSeparator: true
-                    device: modelData
-                    controllerBattery: bluetoothIndicator.controllerBatteries[modelData.address] ?? null
-                    action: () => {
-                        if (modelData.connected) {
-                            modelData.disconnect();
-                        } else {
-                            modelData.connect();
+                IconMenuItem {
+                    iconNames: ["power-off"]
+                    iconColor: bluetoothIndicator.adapterEnabled ? AppConstants.bluetoothColor : AppConstants.mutedIconColor
+                    textPixelSize: 15
+                    navKey: "p"
+                    action: () => bluetoothIndicator.toggleAdapter()
+                    text: {
+                        let adapter = bluetoothIndicator.adapter;
+                        if (!adapter) {
+                            return "no adapter";
                         }
+                        if (bluetoothIndicator.enableAfterUnblock) {
+                            return "turning on…";
+                        }
+                        switch (adapter.state) {
+                        case BluetoothAdapterState.Blocked:
+                            // A soft block is just "off" as far as the user is concerned.
+                            return bluetoothIndicator.hardBlocked ? "hardware blocked" : "bluetooth off";
+                        case BluetoothAdapterState.Enabling:
+                            return "turning on…";
+                        case BluetoothAdapterState.Disabling:
+                            return "turning off…";
+                        }
+                        return adapter.enabled ? "bluetooth on" : "bluetooth off";
                     }
-                    forgetAction: () => modelData.forget()
                 }
-            }
-        },
-        DropdownMenuHeader {
-            visible: bluetoothIndicator.adapterDiscovering
-            text: "Nearby devices"
-        },
-        DropdownMenuItem {
-            visible: bluetoothIndicator.adapterDiscovering && bluetoothIndicator.nearbyDevices.length === 0
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(16)
-                color: AppConstants.mutedIconColor
-                text: "Searching…"
-            }
-        },
-        ScrollingMenuList {
-            rowCount: nearbyDevicesRepeater.count
-            maxVisibleRows: bluetoothIndicator.devicesShown
 
-            Repeater {
-                id: nearbyDevicesRepeater
-                model: ScriptModel {
-                    values: bluetoothIndicator.nearbyDevices
+                Separator {
+                    thickness: 1
                 }
-                delegate: BluetoothDeviceMenuItem {
-                    required property var modelData
-                    showSeparator: true
-                    device: modelData
-                    action: () => bluetoothIndicator.toggleNearbyDevice(modelData)
+
+                // Stays in place (dimmed) while the adapter is off, so the row
+                // doesn't change its layout.
+                IconMenuItem {
+                    enabled: bluetoothIndicator.adapterEnabled
+                    opacity: enabled ? 1 : 0.5
+                    iconNames: ["magnifying-glass"]
+                    iconColor: bluetoothIndicator.adapterDiscovering ? AppConstants.bluetoothColor : AppConstants.iconColor
+                    text: bluetoothIndicator.adapterDiscovering ? "searching…" : "find devices"
+                    textPixelSize: 15
+                    navKey: "f"
+                    action: () => bluetoothIndicator.toggleDiscovery()
+                }
+            }
+            DropdownMenuHeader {
+                visible: bluetoothIndicator.pairedDevices.length > 0
+                text: "Devices"
+            }
+            ScrollingMenuList {
+                rowCount: pairedDevicesRepeater.count
+                maxVisibleRows: bluetoothIndicator.devicesShown
+
+                Repeater {
+                    id: pairedDevicesRepeater
+                    // ScriptModel keeps the rows of devices that are still listed,
+                    // so re-sorting doesn't recreate them.
+                    model: ScriptModel {
+                        values: bluetoothIndicator.pairedDevices
+                    }
+                    delegate: BluetoothDeviceMenuItem {
+                        required property var modelData
+                        // The first row is at the top of the scroll area, but
+                        // still follows the rows above it.
+                        showSeparator: true
+                        device: modelData
+                        controllerBattery: bluetoothIndicator.controllerBatteries[modelData.address] ?? null
+                        action: () => {
+                            if (modelData.connected) {
+                                modelData.disconnect();
+                            } else {
+                                modelData.connect();
+                            }
+                        }
+                        forgetAction: () => modelData.forget()
+                    }
+                }
+            }
+            DropdownMenuHeader {
+                visible: bluetoothIndicator.adapterDiscovering
+                text: "Nearby devices"
+            }
+            DropdownMenuItem {
+                visible: bluetoothIndicator.adapterDiscovering && bluetoothIndicator.nearbyDevices.length === 0
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(16)
+                    color: AppConstants.mutedIconColor
+                    text: "Searching…"
+                }
+            }
+            ScrollingMenuList {
+                rowCount: nearbyDevicesRepeater.count
+                maxVisibleRows: bluetoothIndicator.devicesShown
+
+                Repeater {
+                    id: nearbyDevicesRepeater
+                    model: ScriptModel {
+                        values: bluetoothIndicator.nearbyDevices
+                    }
+                    delegate: BluetoothDeviceMenuItem {
+                        required property var modelData
+                        showSeparator: true
+                        device: modelData
+                        action: () => bluetoothIndicator.toggleNearbyDevice(modelData)
+                    }
                 }
             }
         }
-    ]
+    }
 }

@@ -29,7 +29,7 @@ PanelWindow {
     function open() {
         Dropdowns.current = settingsWindow;
         settingsWindow.visible = true;
-        keyHandler.forceActiveFocus(Qt.ShortcutFocusReason);
+        Qt.callLater(() => contentLoader.item?.forceActiveFocus(Qt.ShortcutFocusReason));
     }
 
     function close() {
@@ -61,111 +61,125 @@ PanelWindow {
     implicitWidth: 780
     implicitHeight: Math.min(700, (screen?.height ?? 800) - 100)
 
-    Item {
-        id: keyHandler
+    // Built only while the settings are open, and torn down when they close.
+    Loader {
+        id: contentLoader
         anchors.fill: parent
-        focus: true
-        Keys.onEscapePressed: settingsWindow.close()
+        active: settingsWindow.visible
 
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: 0
+        sourceComponent: Component {
+            Item {
+                id: keyHandler
+                anchors.fill: parent
+                focus: true
+                Keys.onEscapePressed: settingsWindow.close()
 
-            // Title bar.
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 0
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 0
 
-                RecoloredIcon {
-                    Layout.leftMargin: 20
-                    iconWidth: 22
-                    iconHeight: 22
-                    source: Qt.resolvedUrl("assets/icons/fontawesome/solid/sliders.svg")
-                    iconColor: AppConstants.iconColor
-                }
-
-                StyledText {
-                    anchors.centerIn: undefined
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 12
-                    horizontalAlignment: Text.AlignLeft
-                    font.pixelSize: AppConstants.fontSize(20)
-                    bold: true
-                    text: "Settings"
-                }
-
-                IconMenuItem {
-                    Layout.fillWidth: false
-                    implicitWidth: 60
-                    implicitHeight: 56
-                    showSeparator: false
-                    iconNames: ["xmark"]
-                    action: () => settingsWindow.close()
-                }
-            }
-
-            Separator {
-                vertical: false
-                thickness: 1
-                Layout.fillWidth: true
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: 0
-
-                // The category list.
-                Item {
-                    implicitWidth: 220
-                    Layout.fillHeight: true
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.topMargin: 6
+                    // Title bar.
+                    RowLayout {
+                        Layout.fillWidth: true
                         spacing: 0
 
-                        Repeater {
-                        model: settingsWindow.categories
-                            delegate: SettingsCategoryItem {
-                                required property var modelData
-                                required property int index
+                        RecoloredIcon {
+                            Layout.leftMargin: 20
+                            iconWidth: 22
+                            iconHeight: 22
+                            source: Qt.resolvedUrl("assets/icons/fontawesome/solid/sliders.svg")
+                            iconColor: AppConstants.iconColor
+                        }
 
-                                iconName: modelData.iconName
-                                text: modelData.title
-                                selected: index === settingsWindow.categoryIndex
-                                action: () => {
-                                    settingsWindow.categoryIndex = index;
+                        StyledText {
+                            anchors.centerIn: undefined
+                            Layout.fillWidth: true
+                            Layout.leftMargin: 12
+                            horizontalAlignment: Text.AlignLeft
+                            font.pixelSize: AppConstants.fontSize(20)
+                            bold: true
+                            text: "Settings"
+                        }
+
+                        IconMenuItem {
+                            Layout.fillWidth: false
+                            implicitWidth: 60
+                            implicitHeight: 56
+                            showSeparator: false
+                            iconNames: ["xmark"]
+                            action: () => settingsWindow.close()
+                        }
+                    }
+
+                    Separator {
+                        vertical: false
+                        thickness: 1
+                        Layout.fillWidth: true
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: 0
+
+                        // The category list.
+                        Item {
+                            implicitWidth: 220
+                            Layout.fillHeight: true
+
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.topMargin: 6
+                                spacing: 0
+
+                                Repeater {
+                                    model: settingsWindow.categories
+                                    delegate: SettingsCategoryItem {
+                                        required property var modelData
+                                        required property int index
+
+                                        iconName: modelData.iconName
+                                        text: modelData.title
+                                        selected: index === settingsWindow.categoryIndex
+                                        action: () => {
+                                            settingsWindow.categoryIndex = index;
+                                        }
+                                    }
+                                }
+
+                                Item {
+                                    Layout.fillHeight: true
                                 }
                             }
                         }
 
-                        Item {
+                        Separator {
+                            thickness: 1
                             Layout.fillHeight: true
+                        }
+
+                        Loader {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            sourceComponent: settingsWindow.categoryIndex === 0 ? fontPageComponent : colorPageComponent
                         }
                     }
                 }
-
-                Separator {
-                    thickness: 1
-                    Layout.fillHeight: true
-                }
-
-                StackLayout {
-                    id: categoryPages
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    currentIndex: settingsWindow.categoryIndex
-
-                    FontSettingsPage {
-                        onCloseRequested: settingsWindow.close()
-                    }
-
-                    ColorSettingsPage {
-                        onCloseRequested: settingsWindow.close()
-                    }
-                }
             }
+        }
+    }
+
+    Component {
+        id: fontPageComponent
+        FontSettingsPage {
+            onCloseRequested: settingsWindow.close()
+        }
+    }
+
+    Component {
+        id: colorPageComponent
+        ColorSettingsPage {
+            onCloseRequested: settingsWindow.close()
         }
     }
 }

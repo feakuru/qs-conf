@@ -82,6 +82,8 @@ Scope {
                 PowerIndicator {}
             }
 
+            DropdownPopup {}
+
             Bar {
                 screen: screenScope.modelData
                 atBottom: true

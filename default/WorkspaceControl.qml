@@ -2,6 +2,7 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
+import Quickshell.Widgets
 
 // The workspace pills and a button for a new workspace. At most
 // `maxShownPills` pills wide (less if the bar has no room, see shell.qml); the
@@ -123,8 +124,12 @@ Item {
 
             Repeater {
                 id: wsRepeater
-                model: wsControlContainer.currentWorkspaces
+                // ScriptModel keeps existing pills when the list changes.
+                model: ScriptModel {
+                    values: wsControlContainer.currentWorkspaces
+                }
                 delegate: Rectangle {
+                    required property var modelData
                     implicitWidth: wsPillContent.implicitWidth
                     implicitHeight: 32
                     Layout.margins: wsControlContainer.pillMargin
@@ -151,11 +156,16 @@ Item {
                         }
 
                         Repeater {
-                            model: [...new Set(modelData.toplevels.values.filter(item => item.wayland != null).map(item => item.wayland.appId.toLowerCase()))]
-                            delegate: Image {
+                            // Keys, so unchanged app icons aren't recreated.
+                            model: ScriptModel {
+                                values: [...new Set(modelData.toplevels.values.filter(item => item.wayland != null).map(item => item.wayland.appId.toLowerCase()))]
+                            }
+                            delegate: IconImage {
+                                required property var modelData
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 22
                                 height: 22
+                                implicitSize: 22
                                 source: Quickshell.iconPath(modelData.toLowerCase(), "application-x-executable")
                                 mipmap: true
                             }

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 
 // Controls for the shell itself: opens SettingsWindow, and shows whether the
 // shell is connected to qs-conf-daemon (see Daemon.qml). While it isn't,
@@ -23,65 +24,69 @@ DropdownMenu {
         id: settingsWindow
     }
 
-    menuContent: [
-        DropdownMenuHeader {
-            text: "quickshell"
-        },
-        IconMenuItem {
-            iconNames: ["sliders"]
-            text: "Settings"
-            textPixelSize: 17
-            navKey: "s"
-            action: () => {
-                shellControlsMenu.closeMenu();
-                settingsWindow.open();
+    menuComponent: Component {
+        ColumnLayout {
+            spacing: 0
+
+            DropdownMenuHeader {
+                text: "quickshell"
             }
-        },
-        DropdownMenuHeader {
-            text: "daemon"
-        },
-        UsageMenuItem {
-            label: "Status"
-            labelColor: Daemon.connected ? AppConstants.indicatorOnColor : AppConstants.dangerColor
-            valueText: {
-                switch (Daemon.connectionState) {
-                case "connected":
-                    return "connected";
-                case "connecting":
-                    return "connecting…";
-                case "incompatible":
-                    return "incompatible";
+            IconMenuItem {
+                iconNames: ["sliders"]
+                text: "Settings"
+                textPixelSize: 17
+                navKey: "s"
+                action: () => {
+                    shellControlsMenu.closeMenu();
+                    settingsWindow.open();
                 }
-                return "not reachable";
             }
-            detailLabel: {
-                switch (Daemon.connectionState) {
-                case "incompatible":
-                    return Daemon.daemonProtocol > 0 ? `The daemon speaks protocol ${Daemon.daemonProtocol}, the shell ${Daemon.protocol}` : "The daemon's hello has no protocol version";
-                case "disconnected":
-                    return "Retrying. Check: systemctl --user status qs-conf-daemon";
+            DropdownMenuHeader {
+                text: "daemon"
+            }
+            UsageMenuItem {
+                label: "Status"
+                labelColor: Daemon.connected ? AppConstants.indicatorOnColor : AppConstants.dangerColor
+                valueText: {
+                    switch (Daemon.connectionState) {
+                    case "connected":
+                        return "connected";
+                    case "connecting":
+                        return "connecting…";
+                    case "incompatible":
+                        return "incompatible";
+                    }
+                    return "not reachable";
                 }
-                return "";
+                detailLabel: {
+                    switch (Daemon.connectionState) {
+                    case "incompatible":
+                        return Daemon.daemonProtocol > 0 ? `The daemon speaks protocol ${Daemon.daemonProtocol}, the shell ${Daemon.protocol}` : "The daemon's hello has no protocol version";
+                    case "disconnected":
+                        return "Retrying. Check: systemctl --user status qs-conf-daemon";
+                    }
+                    return "";
+                }
             }
-        },
-        UsageMenuItem {
-            visible: Daemon.daemonVersion !== ""
-            label: "Version"
-            valueText: Daemon.daemonVersion
-            detailLabel: "Protocol"
-            detailValueText: String(Daemon.daemonProtocol)
-        },
-        UsageMenuItem {
-            visible: Daemon.connected
-            label: "Ping"
-            navKey: "p"
-            valueText: shellControlsMenu.pingResult !== "" ? shellControlsMenu.pingResult : "click to ping"
-            action: () => {
-                shellControlsMenu.pingResult = "…";
-                Daemon.ping((ms, error) => {
-                    shellControlsMenu.pingResult = error !== undefined ? error : `pong in ${ms} ms`;
-                });
+            UsageMenuItem {
+                visible: Daemon.daemonVersion !== ""
+                label: "Version"
+                valueText: Daemon.daemonVersion
+                detailLabel: "Protocol"
+                detailValueText: String(Daemon.daemonProtocol)
+            }
+            UsageMenuItem {
+                visible: Daemon.connected
+                label: "Ping"
+                navKey: "p"
+                valueText: shellControlsMenu.pingResult !== "" ? shellControlsMenu.pingResult : "click to ping"
+                action: () => {
+                    shellControlsMenu.pingResult = "…";
+                    Daemon.ping((ms, error) => {
+                        shellControlsMenu.pingResult = error !== undefined ? error : `pong in ${ms} ms`;
+                    });
+                }
             }
         }
-    ]
+    }
 }

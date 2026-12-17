@@ -60,109 +60,113 @@ DropdownMenu {
 
     menuWidth: 450
     opensUpward: true
-    menuContent: [
-        DropdownMenuItem {
-            StyledText {
-                anchors.centerIn: undefined
-                anchors.left: parent.left
-                anchors.leftMargin: 12
-                anchors.right: parent.right
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: AppConstants.fontSize(18)
-                elide: Text.ElideRight
-                text: gpuIndicator.gpuName || "…"
-            }
-        },
-        // The usage numbers as a 2×2 grid: each cell half as wide, the four
-        // together half as high as the rows they replace. Cells the payload
-        // doesn't fill (temperature, power on Intel) drop out and the grid
-        // reflows; a cell left alone in its row spans both columns. The
-        // columns are separated by a line drawn over the grid — a layout lays
-        // anything declared in it out as a cell.
-        Item {
-            Layout.fillWidth: true
-            implicitHeight: usageGrid.implicitHeight
+    menuComponent: Component {
+        ColumnLayout {
+            spacing: 0
 
-            GridLayout {
-                id: usageGrid
-                anchors.fill: parent
-                columns: 2
-                columnSpacing: 0
-                rowSpacing: 0
-
-                UsageMenuItem {
-                    id: loadCell
-                    // The top row sits at y == 0 inside the grid, but there
-                    // is a menu row above it to separate it from.
-                    showSeparator: true
-                    label: "Load"
-                    valueText: gpuIndicator.gpuUsage ? `${gpuIndicator.loadPercent}%` : "…"
-                    percent: gpuIndicator.loadPercent
+            DropdownMenuItem {
+                StyledText {
+                    anchors.centerIn: undefined
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: AppConstants.fontSize(18)
+                    elide: Text.ElideRight
+                    text: gpuIndicator.gpuName || "…"
                 }
-                UsageMenuItem {
-                    showSeparator: true
-                    barColor: AppConstants.memoryBarColor
-                    label: "Memory"
-                    valueText: {
-                        if (!gpuIndicator.gpuUsage) {
-                            return "…";
-                        }
-                        return gpuIndicator.hasDedicatedMemory ? `${gpuIndicator.memoryUsed} / ${gpuIndicator.memoryTotal} MiB · ${gpuIndicator.memoryPercent}%` : "shared";
+            }
+            // The usage numbers as a 2×2 grid: each cell half as wide, the four
+            // together half as high as the rows they replace. Cells the payload
+            // doesn't fill (temperature, power on Intel) drop out and the grid
+            // reflows; a cell left alone in its row spans both columns. The
+            // columns are separated by a line drawn over the grid — a layout lays
+            // anything declared in it out as a cell.
+            Item {
+                Layout.fillWidth: true
+                implicitHeight: usageGrid.implicitHeight
+
+                GridLayout {
+                    id: usageGrid
+                    anchors.fill: parent
+                    columns: 2
+                    columnSpacing: 0
+                    rowSpacing: 0
+
+                    UsageMenuItem {
+                        id: loadCell
+                        // The top row sits at y == 0 inside the grid, but there
+                        // is a menu row above it to separate it from.
+                        showSeparator: true
+                        label: "Load"
+                        valueText: gpuIndicator.gpuUsage ? `${gpuIndicator.loadPercent}%` : "…"
+                        percent: gpuIndicator.loadPercent
                     }
-                    percent: gpuIndicator.memoryPercent
+                    UsageMenuItem {
+                        showSeparator: true
+                        barColor: AppConstants.memoryBarColor
+                        label: "Memory"
+                        valueText: {
+                            if (!gpuIndicator.gpuUsage) {
+                                return "…";
+                            }
+                            return gpuIndicator.hasDedicatedMemory ? `${gpuIndicator.memoryUsed} / ${gpuIndicator.memoryTotal} MiB · ${gpuIndicator.memoryPercent}%` : "shared";
+                        }
+                        percent: gpuIndicator.memoryPercent
+                    }
+                    UsageMenuItem {
+                        // °C, with the bar on a 0–100 scale.
+                        visible: gpuIndicator.hasTemperature
+                        Layout.columnSpan: gpuIndicator.hasPower ? 1 : 2
+                        label: "Temperature"
+                        valueText: `${gpuIndicator.temperature}°C`
+                        percent: gpuIndicator.hasTemperature ? gpuIndicator.temperature : 0
+                    }
+                    UsageMenuItem {
+                        // No power ceiling is reported, so there is no bar to fill.
+                        visible: gpuIndicator.hasPower
+                        Layout.columnSpan: gpuIndicator.hasTemperature ? 1 : 2
+                        label: "Power"
+                        valueText: `${(gpuIndicator.powerMw / 1000).toFixed(1)} W`
+                    }
                 }
-                UsageMenuItem {
-                    // °C, with the bar on a 0–100 scale.
-                    visible: gpuIndicator.hasTemperature
-                    Layout.columnSpan: gpuIndicator.hasPower ? 1 : 2
-                    label: "Temperature"
-                    valueText: `${gpuIndicator.temperature}°C`
-                    percent: gpuIndicator.hasTemperature ? gpuIndicator.temperature : 0
-                }
-                UsageMenuItem {
-                    // No power ceiling is reported, so there is no bar to fill.
-                    visible: gpuIndicator.hasPower
-                    Layout.columnSpan: gpuIndicator.hasTemperature ? 1 : 2
-                    label: "Power"
-                    valueText: `${(gpuIndicator.powerMw / 1000).toFixed(1)} W`
-                }
-            }
 
-            // Between the two equal columns, inset like the row separators.
-            // A lone bottom cell spans both columns, so the line then stops
-            // at the top row.
-            Separator {
-                vertical: true
-                thickness: 1
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 10
-                height: (gpuIndicator.hasTemperature && gpuIndicator.hasPower ? usageGrid.height : loadCell.height) - 20
+                // Between the two equal columns, inset like the row separators.
+                // A lone bottom cell spans both columns, so the line then stops
+                // at the top row.
+                Separator {
+                    vertical: true
+                    thickness: 1
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 10
+                    height: (gpuIndicator.hasTemperature && gpuIndicator.hasPower ? usageGrid.height : loadCell.height) - 20
+                }
             }
-        },
-        DropdownMenuHeader {
-            text: "Top processes"
-        },
-        DropdownMenuItem {
-            visible: gpuIndicator.processesError !== ""
-            StyledText {
-                font.pixelSize: AppConstants.fontSize(16)
-                text: gpuIndicator.processesError
+            DropdownMenuHeader {
+                text: "Top processes"
             }
-        },
-        Repeater {
-            // A fixed number of rows that only have their values swapped, so
-            // hovering and the menu size stay stable between samples.
-            model: gpuIndicator.processesError === "" ? gpuIndicator.topProcessCount : 0
-            delegate: UsageMenuItem {
-                readonly property var processInfo: gpuIndicator.topProcesses[index] || null
-                // There can be fewer GPU clients than rows.
-                label: processInfo ? processInfo.name : gpuIndicator.processesLoaded ? "" : "…"
-                valueText: processInfo ? processInfo.value : ""
-                percent: processInfo ? processInfo.percent : 0
+            DropdownMenuItem {
+                visible: gpuIndicator.processesError !== ""
+                StyledText {
+                    font.pixelSize: AppConstants.fontSize(16)
+                    text: gpuIndicator.processesError
+                }
+            }
+            Repeater {
+                // A fixed number of rows that only have their values swapped, so
+                // hovering and the menu size stay stable between samples.
+                model: gpuIndicator.processesError === "" ? gpuIndicator.topProcessCount : 0
+                delegate: UsageMenuItem {
+                    readonly property var processInfo: gpuIndicator.topProcesses[index] || null
+                    // There can be fewer GPU clients than rows.
+                    label: processInfo ? processInfo.name : gpuIndicator.processesLoaded ? "" : "…"
+                    valueText: processInfo ? processInfo.value : ""
+                    percent: processInfo ? processInfo.percent : 0
+                }
             }
         }
-    ]
+    }
 
     DaemonTopic {
         id: gpuDetailsTopic

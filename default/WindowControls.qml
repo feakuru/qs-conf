@@ -69,6 +69,92 @@ Item {
         windowPillsScrollArea.scrollByItems(lefts, steps);
     }
 
+    // Shared by every window pill; only instantiated while its menu is open
+    // (see DropdownPopup). `pill` is the currently open window's menu.
+    Component {
+        id: windowPillMenuComponent
+
+        ColumnLayout {
+            readonly property var pill: Dropdowns.current
+            spacing: 0
+
+            // The pill only shows a shortened title.
+            DropdownMenuItem {
+                Layout.preferredHeight: Math.max(42, windowTitleText.implicitHeight + 24)
+
+                StyledText {
+                    id: windowTitleText
+                    anchors.centerIn: undefined
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 12
+                    horizontalAlignment: Text.AlignLeft
+                    font.pixelSize: AppConstants.fontSize(16)
+                    textFormat: Text.PlainText
+                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                    maximumLineCount: 3
+                    elide: Text.ElideRight
+                    text: pill.windowTitle
+                }
+            }
+            DropdownMenuHeader {
+                text: "Move to workspace"
+            }
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: 0
+                rowSpacing: 0
+
+                IconMenuItem {
+                    enabled: windowControls.workspaceId > 1
+                    opacity: enabled ? 1 : 0.5
+                    iconNames: ["arrow-left"]
+                    text: enabled ? `${windowControls.workspaceId - 1}` : ""
+                    textPixelSize: 17
+                    navKey: "p"
+                    action: () => {
+                        pill.closeMenu();
+                        WindowActions.moveWindowToWorkspace(pill.modelData, windowControls.workspaceId - 1);
+                    }
+                }
+                IconMenuItem {
+                    iconNames: ["arrow-right"]
+                    text: `${windowControls.workspaceId + 1}`
+                    textPixelSize: 17
+                    navKey: "n"
+                    action: () => {
+                        pill.closeMenu();
+                        WindowActions.moveWindowToWorkspace(pill.modelData, windowControls.workspaceId + 1);
+                    }
+                }
+            }
+            DropdownMenuHeader {
+                text: "Window"
+            }
+            // Tap-to-toggle, showing the current mode (like the
+            // theme toggle in PowerIndicator).
+            IconMenuItem {
+                iconNames: [pill.isFloating ? "window-restore" : "table-columns"]
+                text: pill.isFloating ? "floating" : "tiled"
+                textPixelSize: 17
+                navKey: "f"
+                action: () => WindowActions.toggleWindowFloating(pill.modelData)
+            }
+            IconMenuItem {
+                iconNames: ["camera"]
+                text: "screenshot"
+                textPixelSize: 17
+                navKey: "s"
+                action: () => {
+                    pill.closeMenu();
+                    Screenshots.captureWindow(pill.modelData);
+                }
+            }
+        }
+    }
+
     BarScrollArea {
         id: windowPillsScrollArea
         anchors.fill: parent
@@ -162,82 +248,7 @@ Item {
                     }
 
                     menuWidth: 220
-                    menuContent: [
-                        // The pill only shows a shortened title.
-                        DropdownMenuItem {
-                            Layout.preferredHeight: Math.max(42, windowTitleText.implicitHeight + 24)
-
-                            StyledText {
-                                id: windowTitleText
-                                anchors.centerIn: undefined
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.margins: 12
-                                horizontalAlignment: Text.AlignLeft
-                                font.pixelSize: AppConstants.fontSize(16)
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                                maximumLineCount: 3
-                                elide: Text.ElideRight
-                                text: windowPill.windowTitle
-                            }
-                        },
-                        DropdownMenuHeader {
-                            text: "Move to workspace"
-                        },
-                        GridLayout {
-                            Layout.fillWidth: true
-                            columns: 2
-                            columnSpacing: 0
-                            rowSpacing: 0
-
-                            IconMenuItem {
-                                enabled: windowControls.workspaceId > 1
-                                opacity: enabled ? 1 : 0.5
-                                iconNames: ["arrow-left"]
-                                text: enabled ? `${windowControls.workspaceId - 1}` : ""
-                                textPixelSize: 17
-                                navKey: "p"
-                                action: () => {
-                                    windowPill.closeMenu();
-                                    WindowActions.moveWindowToWorkspace(windowPill.modelData, windowControls.workspaceId - 1);
-                                }
-                            }
-                            IconMenuItem {
-                                iconNames: ["arrow-right"]
-                                text: `${windowControls.workspaceId + 1}`
-                                textPixelSize: 17
-                                navKey: "n"
-                                action: () => {
-                                    windowPill.closeMenu();
-                                    WindowActions.moveWindowToWorkspace(windowPill.modelData, windowControls.workspaceId + 1);
-                                }
-                            }
-                        },
-                        DropdownMenuHeader {
-                            text: "Window"
-                        },
-                        // Tap-to-toggle, showing the current mode (like the
-                        // theme toggle in PowerIndicator).
-                        IconMenuItem {
-                            iconNames: [windowPill.isFloating ? "window-restore" : "table-columns"]
-                            text: windowPill.isFloating ? "floating" : "tiled"
-                            textPixelSize: 17
-                            navKey: "f"
-                            action: () => WindowActions.toggleWindowFloating(windowPill.modelData)
-                        },
-                        IconMenuItem {
-                            iconNames: ["camera"]
-                            text: "screenshot"
-                            textPixelSize: 17
-                            navKey: "s"
-                            action: () => {
-                                windowPill.closeMenu();
-                                Screenshots.captureWindow(windowPill.modelData);
-                            }
-                        }
-                    ]
+                    menuComponent: windowPillMenuComponent
                 }
             }
         }

@@ -47,16 +47,13 @@ Singleton {
     readonly property color dialogScrimColor: ShellSettings.colors.dialogScrimColor ?? Qt.rgba(0, 0, 0, 0.5)
 
     // Default tint for monochrome SVG icons; mutedIconColor is for de-emphasis.
-    readonly property color iconColor: ShellSettings.colors.iconColor ?? (isDark ? "#BDC1C6" : "#5F6368")
+    readonly property color iconColor: ShellSettings.colors.iconColor ?? (isDark ? "#BDC1C6" : "#4A4E52")
     readonly property color mutedIconColor: ShellSettings.colors.mutedIconColor ?? (isDark ? "#80868B" : "#9AA0A6")
 
     // Icon drop shadow: pronounced on dark backgrounds, soft and tight on light ones.
     readonly property color iconShadowColor: ShellSettings.colors.iconShadowColor ?? (isDark ? Qt.rgba(0.1, 0.1, 0.1, 1) : Qt.rgba(0, 0, 0, 0.18))
     readonly property real iconShadowOffset: isDark ? 2 : 1
     readonly property real iconShadowRadius: isDark ? 8 : 3
-    // Thin contour for coloured (non-text-coloured) icons on the light background.
-    readonly property color iconOutlineColor: ShellSettings.colors.iconOutlineColor ?? (isDark ? "transparent" : "lightgray")
-    readonly property real iconOutlineWidth: 1
 
     // Chosen in SettingsWindow.
     readonly property string defaultFont: ShellSettings.fontFamily
