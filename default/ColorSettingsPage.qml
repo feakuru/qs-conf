@@ -19,9 +19,9 @@ ColumnLayout {
             title: "Backgrounds",
             colors: [
                 {
-                    key: "barEdgeColor",
+                    key: "barColor",
                     label: "Bars",
-                    description: "Tint at the screen edge, fading out towards the middle"
+                    description: "Tint over blurred windows behind a bar"
                 },
                 {
                     key: "solidBgColor",

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 
 // A full-width panel along the top or bottom edge of the screen. Children are
@@ -19,22 +20,25 @@ PanelWindow {
     }
     implicitHeight: AppConstants.barHeight
 
-    // Hyprland's layer rule for this namespace blurs what's behind the bar.
+    // A tiled window covers the wallpaper behind the bar; blur it so the bar's
+    // content doesn't sit on a cluttered background. Floating windows and the
+    // wallpaper are left unblurred.
+    readonly property var activeWorkspace: {
+        // Read for the dependency: the monitor may not exist yet.
+        void Hyprland.monitors.values;
+        let monitor = Hyprland.monitorFor(bar.screen);
+        return monitor && monitor.activeWorkspace ? monitor.activeWorkspace : Hyprland.focusedWorkspace;
+    }
+    readonly property bool hasTiledWindow: {
+        let toplevels = activeWorkspace && activeWorkspace.toplevels ? activeWorkspace.toplevels.values : [];
+        return toplevels.some(toplevel => !(toplevel.lastIpcObject && toplevel.lastIpcObject.floating === true));
+    }
+
+    // Hyprland's layer rule for this namespace blurs pixels above
+    // ignore_alpha: transparent pixels (over the wallpaper) are not blurred.
     WlrLayershell.namespace: "quickshell-bar"
     surfaceFormat.opaque: false
-    color: "transparent"
-
-    // Tint and blur, both fading out towards the inner edge.
-    ShaderEffect {
-        anchors.fill: parent
-        readonly property color edgeColor: AppConstants.barEdgeColor
-        property vector3d edgeRgb: Qt.vector3d(edgeColor.r, edgeColor.g, edgeColor.b)
-        property real edgeAlpha: edgeColor.a
-        property real shadeAlpha: AppConstants.barEdgeShadeAlpha
-        property real blurThreshold: AppConstants.barBlurAlphaThreshold
-        property real atBottom: bar.atBottom ? 1 : 0
-        fragmentShader: Qt.resolvedUrl("assets/shaders/BarBackground.frag.qsb")
-    }
+    color: hasTiledWindow ? AppConstants.barColor : "transparent"
 
     RowLayout {
         id: barLayout
