@@ -25,7 +25,7 @@ DropdownMenu {
 
     menuContent: [
         DropdownMenuHeader {
-            text: "Quickshell"
+            text: "quickshell"
         },
         IconMenuItem {
             iconNames: ["sliders"]
@@ -38,7 +38,7 @@ DropdownMenu {
             }
         },
         DropdownMenuHeader {
-            text: "qs-conf-daemon"
+            text: "daemon"
         },
         UsageMenuItem {
             label: "Status"
