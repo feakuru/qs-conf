@@ -7,8 +7,9 @@ import Quickshell.Io
 ///
 /// The daemon applies the mode to the GTK/Qt/icon themes, starts every
 /// session dark, and notices changes made outside the shell; this singleton
-/// only mirrors it for the shell's own widgets (see AppConstants.qml) and
-/// exposes setters for the UI.
+/// mirrors it for the shell's own widgets (see AppConstants.qml), exposes
+/// setters for the UI and applies ShellSettings.defaultThemeMode once when
+/// the shell starts.
 Singleton {
     id: themeMode
 
@@ -23,6 +24,29 @@ Singleton {
     property bool requested: false
     /// True while a switch is in flight, so the UI can avoid queueing requests.
     readonly property bool busy: requested || (Daemon.connected && themeTopic.latest !== null && themeTopic.latest.busy)
+
+    // Whether the startup default has been applied in this shell run; survives
+    // config reloads, so a reload doesn't override a theme switched since.
+    PersistentProperties {
+        id: persistedTheme
+        reloadableId: "themeMode"
+
+        property bool defaultApplied: false
+    }
+
+    // Applies ShellSettings.defaultThemeMode once the daemon has told us the
+    // current theme. The daemon starts every session dark, so this is what
+    // makes the saved default mode take effect.
+    function applyStartupDefault(): void {
+        if (persistedTheme.defaultApplied || !Daemon.connected || themeTopic.latest === null || themeMode.busy) {
+            return;
+        }
+        persistedTheme.defaultApplied = true;
+        let defaultMode = ShellSettings.defaultThemeMode;
+        if (themeMode.mode !== defaultMode) {
+            themeMode.setMode(defaultMode);
+        }
+    }
 
     function setMode(newMode: string): void {
         if (themeMode.busy || newMode === themeMode.mode) {
@@ -72,6 +96,7 @@ Singleton {
             if (state.mode === themeMode.dark || state.mode === themeMode.light) {
                 themeMode.mode = state.mode;
             }
+            themeMode.applyStartupDefault();
         }
     }
 }

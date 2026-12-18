@@ -26,14 +26,14 @@ Singleton {
     // Notifications shown as toasts, oldest first.
     readonly property var toasts: notifications.filter(n => toastIds.includes(n.id))
     property var toastIds: []
-    readonly property int maxToasts: 4
+    readonly property int maxToasts: ShellSettings.maxToasts
     // For notifications that don't ask for a timeout of their own.
-    readonly property int defaultToastTimeout: 6000
+    readonly property int defaultToastTimeout: ShellSettings.defaultToastTimeout
     // Toasts don't time out while the pointer is over them.
     property bool toastsHovered: false
 
     // Only critical notifications pop up as toasts.
-    property alias doNotDisturb: persisted.doNotDisturb
+    readonly property bool doNotDisturb: ShellSettings.doNotDisturb
     // Notification id -> when it arrived (ms since the epoch).
     readonly property var receivedAt: JSON.parse(persisted.receivedAtJson)
 
@@ -243,7 +243,6 @@ Singleton {
         id: persisted
         reloadableId: "notificationCenter"
 
-        property bool doNotDisturb: false
         // receivedAt, as JSON: a JS object doesn't survive reloads ("JSValue
         // can't be reassigned to another engine").
         property string receivedAtJson: "{}"

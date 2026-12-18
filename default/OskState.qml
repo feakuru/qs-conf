@@ -3,9 +3,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-/// The on-screen keyboard's settings that are changed from its own menu:
-/// where it is, its size and its sound volume. They are kept in Quickshell's
-/// state directory (`osk.json`), unlike OskConfig's hand-edited options.
+/// The on-screen keyboard's placement, size and sound volume, changed from
+/// its own menu or SettingsWindow. They are kept in `.settings/osk-state.json`
+/// in this repository (gitignored, so each machine has its own), apart from
+/// OskConfig's options.
 ///
 /// - `mode`: "floating" (anywhere on the screen, over other windows), "top"
 ///   or "bottom" (pinned to that edge at full width, reserving its height so
@@ -66,7 +67,7 @@ Singleton {
 
     FileView {
         id: stateFile
-        path: Quickshell.statePath("osk.json")
+        path: Quickshell.shellPath("../.settings/osk-state.json")
         // Loaded before the keyboard is first shown, so that it doesn't jump
         // from the defaults to its saved place.
         blockLoading: true

@@ -18,7 +18,7 @@ import Quickshell.Io
 ///   once it ends, until Enter is pressed;
 /// - `notify` (default false): a notification with the result when it ends.
 ///
-/// They are kept in `actions.json` at the root of this repository (gitignored,
+/// They are kept in `.settings/actions.json` in this repository (gitignored,
 /// so each machine has its own), which is created with the defaults below if
 /// it doesn't exist. Changes made from the menu are saved there, and changes
 /// made to the file show up in the menu right away. Other keys are kept when
@@ -153,7 +153,7 @@ Singleton {
     }
 
     FileView {
-        path: Quickshell.shellPath("../actions.json")
+        path: Quickshell.shellPath("../.settings/actions.json")
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()

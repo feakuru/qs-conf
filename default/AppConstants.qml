@@ -62,7 +62,8 @@ Singleton {
         return Math.round(pixelSize * fontScale);
     }
 
-    readonly property int barHeight: 42
+    // Chosen in SettingsWindow.
+    readonly property int barHeight: ShellSettings.barHeight
 
     // First external output if any is connected, otherwise the first screen.
     // Connector names vary (DP-1, DP-3, HDMI-A-1, ...), so detect internal

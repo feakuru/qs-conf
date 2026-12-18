@@ -3,10 +3,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-/// Hand-edited options of the on-screen keyboard, kept in `osk.json` at the
-/// root of this repository (gitignored, so each machine has its own). It is
-/// created with the defaults below if it doesn't exist, and changes to it
-/// apply right away. Invalid values fall back to the defaults.
+/// Options of the on-screen keyboard, changed in SettingsWindow or edited by
+/// hand, kept in `.settings/osk.json` in this repository (gitignored, so each
+/// machine has its own). It is created with the defaults below if it doesn't
+/// exist, and changes to it apply right away. Invalid values fall back to the
+/// defaults.
 ///
 /// - `menuButton.position`: where the button that opens the keyboard's menu
 ///   sits, one of `menuButtonPositions`. These are the spots the angled
@@ -29,8 +30,8 @@ import Quickshell.Io
 /// a field in one always shows the keyboard, except in the program picker,
 /// which never does.
 ///
-/// Settings changed from the keyboard's own menu (position, size, volume)
-/// are kept apart, in OskState.
+/// Settings changed from the keyboard's own menu or SettingsWindow (mode,
+/// position, size, volume) are kept apart, in OskState.
 Singleton {
     id: oskConfig
 
@@ -75,11 +76,67 @@ Singleton {
         return typeof value === "number" && Number.isFinite(value) && value >= 0;
     }
 
+    function setMenuButtonPosition(position: string): void {
+        if (oskConfig.menuButtonPositions.includes(position) && menuButtonAdapter.position !== position) {
+            menuButtonAdapter.position = position;
+        }
+    }
+
+    function setAutoShowWhen(when: string): void {
+        if (oskConfig.autoShowWhenValues.includes(when) && autoShowAdapter.when !== when) {
+            autoShowAdapter.when = when;
+        }
+    }
+
+    function setAutoShowSkipPurpose(purpose: string, skip: bool): void {
+        if (!oskConfig.autoShowPurposes.includes(purpose)) {
+            return;
+        }
+        let purposes = oskConfig.autoShowSkipPurposes.slice();
+        if (skip && !purposes.includes(purpose)) {
+            purposes.push(purpose);
+        } else if (!skip) {
+            purposes = purposes.filter(item => item !== purpose);
+        }
+        if (JSON.stringify(purposes) !== JSON.stringify(oskConfig.autoShowSkipPurposes)) {
+            autoShowAdapter.skipPurposes = purposes;
+        }
+    }
+
+    function addAutoShowSkipWindowClass(windowClass: string): void {
+        let normalized = windowClass.trim().toLowerCase();
+        if (normalized === "" || oskConfig.autoShowSkipWindowClasses.includes(normalized)) {
+            return;
+        }
+        autoShowAdapter.skipWindowClasses = oskConfig.autoShowSkipWindowClasses.concat([normalized]);
+    }
+
+    function removeAutoShowSkipWindowClass(windowClass: string): void {
+        let normalized = windowClass.toLowerCase();
+        let classes = oskConfig.autoShowSkipWindowClasses.filter(item => item !== normalized);
+        if (classes.length !== oskConfig.autoShowSkipWindowClasses.length) {
+            autoShowAdapter.skipWindowClasses = classes;
+        }
+    }
+
+    function setAutoShowNewWindowDelayMs(delayMs: real): void {
+        if (!oskConfig.isDelay(delayMs)) {
+            return;
+        }
+        let rounded = Math.round(delayMs);
+        if (rounded !== oskConfig.autoShowNewWindowDelayMs) {
+            autoShowAdapter.newWindowDelayMs = rounded;
+        }
+    }
+
     FileView {
-        path: Quickshell.shellPath("../osk.json")
+        id: configFile
+        path: Quickshell.shellPath("../.settings/osk.json")
         blockLoading: true
+        printErrors: false
         watchChanges: true
         onFileChanged: reload()
+        onAdapterUpdated: saveTimer.restart()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound) {
                 writeAdapter();
@@ -131,5 +188,11 @@ Singleton {
                 }
             }
         }
+    }
+
+    Timer {
+        id: saveTimer
+        interval: 500
+        onTriggered: configFile.writeAdapter()
     }
 }

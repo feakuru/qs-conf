@@ -107,7 +107,7 @@ DropdownMenu {
         Lights.set(target.kind === "all" ? null : target.zones, setting);
     }
 
-    visible: Lights.available
+    visible: Lights.available && ShellSettings.widgetVisible("lights")
     onVisibleChanged: {
         if (!visible && menuVisible) {
             closeMenu();

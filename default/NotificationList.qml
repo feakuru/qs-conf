@@ -84,7 +84,7 @@ ColumnLayout {
         WindowActionButton {
             iconName: NotificationCenter.doNotDisturb ? "bell-slash" : "bell"
             highlighted: NotificationCenter.doNotDisturb
-            action: () => NotificationCenter.doNotDisturb = !NotificationCenter.doNotDisturb
+            action: () => ShellSettings.setDoNotDisturb(!NotificationCenter.doNotDisturb)
         }
 
         WindowActionButton {

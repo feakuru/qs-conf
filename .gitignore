@@ -1,9 +1,7 @@
 */.qmlls.ini
-# Machine-local custom actions, see default/CustomActions.qml.
-/actions.json
-# Machine-local on-screen keyboard options, see default/OskConfig.qml.
-/osk.json
-# Machine-local shell settings, see default/ShellSettings.qml.
-/settings.json
+# Machine-local settings, one file per section; see default/ShellSettings.qml.
+# The folder itself is tracked with .gitkeep so fresh checkouts can write to it.
+/.settings/*
+!/.settings/.gitkeep
 # Local agent plans
 .agents/plans

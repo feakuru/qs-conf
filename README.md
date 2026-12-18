@@ -28,6 +28,21 @@ Check with `getcap "$(command -v nethogs)"`. Package upgrades replace the binary
 
 The GPU dropdown's process list needs no setup: it reads DRM fdinfo from `/proc` (AMD, Intel and other DRM drivers; only your own processes are visible) or uses NVML (the NVIDIA driver's `libnvidia-ml`) on NVIDIA.
 
+## Settings
+
+Settings are opened from the bottom bar's sliders button. Changes apply right away. Everything is kept in `.settings/` at the root of this repository (gitignored, with a tracked `.gitkeep` so the folder exists on a fresh checkout), one JSON file per section and easy to copy to another machine:
+
+- `font.json` — font family, weight and scale;
+- `colors.json` — the shell's colour overrides, per dark/light theme;
+- `theme.json` — the theme mode (`dark` or `light`) applied when the shell starts;
+- `bar.json` — bar height and which bar widgets are hidden (`widgets`, an object of widget id to `false`);
+- `notifications.json` — do not disturb, max toasts and the default toast timeout (ms; 0 means until dismissed);
+- `osk.json` — on-screen keyboard options (menu button position, auto-show);
+- `osk-state.json` — on-screen keyboard placement, size and key sound volume;
+- `actions.json` — custom actions.
+
+Missing files use the defaults, and changes made to them by hand apply right away.
+
 ## On-screen keyboard
 
 The keyboard is toggled from its bar button or with `qs ipc call osk toggle`. The small `…` button on the keyboard (top-left by default) opens its menu, which has:
@@ -37,7 +52,7 @@ The keyboard is toggled from its bar button or with `qs ipc call osk toggle`. Th
 - the key sound volume and mute;
 - a note when auto-show (below) is unavailable.
 
-These choices are saved in Quickshell's state directory. Options that are only set by hand go in `osk.json` at the root of this repository (gitignored, created with the defaults on first start, reloaded on save):
+These choices are saved in `.settings/osk-state.json`. Options go in `.settings/osk.json` (created with the defaults on first start, reloaded on save; the Keyboard settings page edits them too):
 
 ```json
 {

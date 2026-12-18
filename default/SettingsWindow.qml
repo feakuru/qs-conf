@@ -13,7 +13,7 @@ import Quickshell.Wayland
 PanelWindow {
     id: settingsWindow
 
-    // In the order of the pages in categoryPages.
+    // In the order of the page selectors in the sourceComponent switch below.
     readonly property var categories: [
         {
             title: "Font",
@@ -22,6 +22,22 @@ PanelWindow {
         {
             title: "Colours",
             iconName: "palette"
+        },
+        {
+            title: "Theme",
+            iconName: "circle-half-stroke"
+        },
+        {
+            title: "Bar",
+            iconName: "bars"
+        },
+        {
+            title: "Notifications",
+            iconName: "bell"
+        },
+        {
+            title: "Keyboard",
+            iconName: "keyboard"
         }
     ]
     property int categoryIndex: 0
@@ -161,7 +177,22 @@ PanelWindow {
                         Loader {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            sourceComponent: settingsWindow.categoryIndex === 0 ? fontPageComponent : colorPageComponent
+                            sourceComponent: {
+                                switch (settingsWindow.categoryIndex) {
+                                case 0:
+                                    return fontPageComponent;
+                                case 1:
+                                    return colorPageComponent;
+                                case 2:
+                                    return themePageComponent;
+                                case 3:
+                                    return barPageComponent;
+                                case 4:
+                                    return notificationPageComponent;
+                                default:
+                                    return keyboardPageComponent;
+                                }
+                            }
                         }
                     }
                 }
@@ -179,6 +210,28 @@ PanelWindow {
     Component {
         id: colorPageComponent
         ColorSettingsPage {
+            onCloseRequested: settingsWindow.close()
+        }
+    }
+
+    Component {
+        id: themePageComponent
+        ThemeSettingsPage {}
+    }
+
+    Component {
+        id: barPageComponent
+        BarSettingsPage {}
+    }
+
+    Component {
+        id: notificationPageComponent
+        NotificationSettingsPage {}
+    }
+
+    Component {
+        id: keyboardPageComponent
+        OskSettingsPage {
             onCloseRequested: settingsWindow.close()
         }
     }
