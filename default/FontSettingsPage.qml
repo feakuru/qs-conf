@@ -9,9 +9,6 @@ import QtQuick.Layouts
 ColumnLayout {
     id: fontSettingsPage
 
-    // Escape in the search field.
-    signal closeRequested
-
     // Proportional fonts first; the list only shows the installed ones.
     readonly property var suggestedFamilies: ["Adwaita Sans", "Roboto", "Roboto Condensed", "Noto Sans", "Libertinus Sans", "URW Gothic", "Open Sans", "Nimbus Sans Narrow", ShellSettings.defaultFontFamily]
     property bool showAll: false
@@ -108,32 +105,119 @@ ColumnLayout {
             font.family: AppConstants.defaultFont
             font.weight: AppConstants.fontWeight
             placeholderText: "Search fonts"
-            Keys.onEscapePressed: fontSettingsPage.closeRequested()
+            activeFocusOnTab: true
         }
     }
 
-    ListView {
-        id: fontList
+    // The list is one keyboard focus stop: arrows move the current font,
+    // Enter/Space applies it (the rows themselves aren't Tab stops).
+    Item {
+        id: fontListArea
+
         visible: fontSettingsPage.shownFamilies.length > 0
         Layout.fillWidth: true
         Layout.fillHeight: true
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        model: fontSettingsPage.shownFamilies
+        property string navKey: ""
+        readonly property bool settingsFocusable: SettingsKeyboard.isSettingsItem(fontListArea) && fontListArea.visible && fontList.count > 0
+        activeFocusOnTab: fontListArea.settingsFocusable
 
-        ScrollBar.vertical: ScrollBar {
-            policy: fontList.contentHeight > fontList.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+        function applyCurrent() {
+            if (fontList.count === 0) {
+                return;
+            }
+            let index = Math.max(0, fontList.currentIndex);
+            let family = fontSettingsPage.shownFamilies[index];
+            if (family !== undefined) {
+                ShellSettings.setFontFamily(family);
+                fontList.currentIndex = index;
+                if (SettingsKeyboard.labelsShown) {
+                    Qt.callLater(() => {
+                        if (SettingsKeyboard.active) {
+                            SettingsKeyboard.refresh();
+                        }
+                    });
+                }
+            }
         }
 
-        delegate: DropdownMenuItem {
-            id: fontChoice
+        onActiveFocusChanged: {
+            if (activeFocus) {
+                if (fontList.currentIndex < 0 || fontList.currentIndex >= fontList.count) {
+                    fontList.currentIndex = 0;
+                }
+                fontList.positionViewAtIndex(fontList.currentIndex, ListView.Contain);
+            }
+        }
 
-            required property string modelData
-            readonly property bool chosen: modelData === ShellSettings.fontFamily
+        Keys.onPressed: event => {
+            if (!fontListArea.activeFocus || !fontListArea.settingsFocusable) {
+                return;
+            }
+            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                event.accepted = true;
+                fontListArea.applyCurrent();
+                return;
+            }
+            if (fontList.count === 0) {
+                return;
+            }
+            let index = Math.max(0, fontList.currentIndex);
+            switch (event.key) {
+            case Qt.Key_Up:
+                index = Math.max(0, index - 1);
+                break;
+            case Qt.Key_Down:
+                index = Math.min(fontList.count - 1, index + 1);
+                break;
+            case Qt.Key_Home:
+                index = 0;
+                break;
+            case Qt.Key_End:
+                index = fontList.count - 1;
+                break;
+            default:
+                return;
+            }
+            event.accepted = true;
+            fontList.currentIndex = index;
+            fontList.positionViewAtIndex(index, ListView.Contain);
+        }
 
-            width: ListView.view.width
-            implicitHeight: 68
-            action: () => ShellSettings.setFontFamily(fontChoice.modelData)
+        ListView {
+            id: fontList
+            anchors.fill: parent
+            focus: false
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            model: fontSettingsPage.shownFamilies
+
+            onCountChanged: {
+                if (currentIndex >= count) {
+                    currentIndex = count - 1;
+                }
+            }
+
+            ScrollBar.vertical: ScrollBar {
+                width: AppConstants.settingsScrollBarWidth
+                policy: fontList.contentHeight > fontList.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+            }
+
+            delegate: DropdownMenuItem {
+                id: fontChoice
+
+                required property string modelData
+                required property int index
+                readonly property bool chosen: modelData === ShellSettings.fontFamily
+
+                width: ListView.view.width
+                implicitHeight: 68
+                settingsKeyboardItem: false
+                settingsClickFocus: fontListArea
+                settingsHighlighted: fontListArea.activeFocus && fontList.currentIndex === fontChoice.index
+                settingsClicked: () => {
+                    fontList.currentIndex = fontChoice.index;
+                }
+                action: () => ShellSettings.setFontFamily(fontChoice.modelData)
 
             Column {
                 anchors.left: parent.left
@@ -177,7 +261,10 @@ ColumnLayout {
                 source: Qt.resolvedUrl("assets/icons/fontawesome/solid/check.svg")
                 iconColor: AppConstants.indicatorOnColor
             }
+            }
         }
+
+        NavFocusFrame {}
     }
 
     DropdownMenuItem {

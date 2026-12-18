@@ -18,6 +18,34 @@ Rectangle {
     // it has no fixed one; an auto-assigned letter activates it instead).
     property bool navigable: actionable && enabled && enabledAction
     property string navKey: ""
+    // Standard keyboard focus in SettingsWindow (see SettingsKeyboard). Only
+    // active there; menus keep their MenuNavigation behaviour.
+    property bool settingsKeyboardItem: true
+    readonly property bool settingsFocusable: settingsKeyboardItem && SettingsKeyboard.isSettingsItem(windowActionButton) && navigable
+    activeFocusOnTab: windowActionButton.settingsFocusable
+
+    onActiveFocusChanged: {
+        if (activeFocus) {
+            SettingsKeyboard.scrollIntoView(windowActionButton);
+        }
+    }
+
+    Keys.onPressed: event => {
+        if (!windowActionButton.activeFocus || !windowActionButton.settingsFocusable) {
+            return;
+        }
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+            event.accepted = true;
+            windowActionButton.action();
+            if (SettingsKeyboard.labelsShown) {
+                Qt.callLater(() => {
+                    if (SettingsKeyboard.active) {
+                        SettingsKeyboard.refresh();
+                    }
+                });
+            }
+        }
+    }
 
     implicitWidth: 30
     implicitHeight: 30
@@ -50,7 +78,17 @@ Rectangle {
         anchors.fill: parent
         enabled: windowActionButton.enabledAction && windowActionButton.action !== null
         onClicked: mouseEvent => {
+            if (windowActionButton.settingsFocusable) {
+                windowActionButton.forceActiveFocus(Qt.MouseFocusReason);
+            }
             windowActionButton.action(mouseEvent);
+            if (SettingsKeyboard.labelsShown) {
+                Qt.callLater(() => {
+                    if (SettingsKeyboard.active) {
+                        SettingsKeyboard.refresh();
+                    }
+                });
+            }
         }
     }
 

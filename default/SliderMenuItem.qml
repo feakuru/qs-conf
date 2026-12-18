@@ -25,6 +25,13 @@ DropdownMenuItem {
     // and not an older level from the source while the bar is dragged.
     property int shownValue: 0
 
+    // In SettingsWindow the row itself is the focus stop; the +/- buttons are
+    // clickable only (see DropdownMenuItem's settings keyboard properties).
+    navigable: sliderItem.available && sliderItem.enabled
+    settingsAdjust: direction => {
+        sliderItem.setValue(sliderItem.shownValue + direction * sliderItem.step);
+    }
+
     function setValue(newValue) {
         if (!sliderItem.available) {
             return;
@@ -60,8 +67,12 @@ DropdownMenuItem {
         anchors.leftMargin: 6
         anchors.verticalCenter: parent.verticalCenter
         iconName: "minus"
+        settingsKeyboardItem: false
         enabledAction: sliderItem.available && sliderItem.shownValue > sliderItem.from
-        action: () => sliderItem.setValue(sliderItem.shownValue - sliderItem.step)
+        action: () => {
+            sliderItem.forceActiveFocus(Qt.MouseFocusReason);
+            sliderItem.setValue(sliderItem.shownValue - sliderItem.step);
+        }
     }
 
     Item {
@@ -94,7 +105,10 @@ DropdownMenuItem {
             id: barMouseArea
             anchors.fill: parent
             preventStealing: true
-            onPressed: mouse => sliderItem.setFromBar(mouse.x)
+            onPressed: mouse => {
+                sliderItem.forceActiveFocus(Qt.MouseFocusReason);
+                sliderItem.setFromBar(mouse.x);
+            }
             onPositionChanged: mouse => sliderItem.setFromBar(mouse.x)
             // Shows the source's level again if it differs from the dragged one.
             onReleased: Qt.callLater(() => {
@@ -132,8 +146,12 @@ DropdownMenuItem {
         anchors.rightMargin: 6
         anchors.verticalCenter: parent.verticalCenter
         iconName: "plus"
+        settingsKeyboardItem: false
         enabledAction: sliderItem.available && sliderItem.shownValue < sliderItem.to
-        action: () => sliderItem.setValue(sliderItem.shownValue + sliderItem.step)
+        action: () => {
+            sliderItem.forceActiveFocus(Qt.MouseFocusReason);
+            sliderItem.setValue(sliderItem.shownValue + sliderItem.step);
+        }
     }
 
     WheelHandler {

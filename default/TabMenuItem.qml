@@ -10,6 +10,7 @@ DropdownMenuItem {
     property bool selected: false
 
     showSeparator: false
+    settingsGroupNavigation: true
 
     Row {
         anchors.centerIn: parent

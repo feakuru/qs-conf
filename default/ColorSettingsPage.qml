@@ -9,9 +9,6 @@ import QtQuick.Layouts
 ColumnLayout {
     id: colorSettingsPage
 
-    // Escape in a text field.
-    signal closeRequested
-
     // The colours that can be changed, by AppConstants property name. The
     // ones derived from these (e.g. mutedBarColor) follow them.
     readonly property var sections: [
@@ -138,7 +135,43 @@ ColumnLayout {
     ]
     // The colour open in the editor, or null for the list.
     property var editedColor: null
+    property string lastEditedKey: ""
     readonly property int customCount: Object.keys(ShellSettings.colors).length
+
+    // Returns the keyboard focus to the colour row that opened the editor.
+    function focusRowForKey(key) {
+        function find(item) {
+            if (!item) {
+                return null;
+            }
+            if (item.action !== null && item.action !== undefined && item.modelData && item.modelData.key === key) {
+                return item;
+            }
+            let children = item.children;
+            if (children) {
+                for (let i = 0; i < children.length; i++) {
+                    let found = find(children[i]);
+                    if (found) {
+                        return found;
+                    }
+                }
+            }
+            return null;
+        }
+        let row = find(colorSettingsPage);
+        if (row) {
+            row.forceActiveFocus(Qt.ShortcutFocusReason);
+            SettingsKeyboard.scrollIntoView(row);
+        }
+    }
+
+    onEditedColorChanged: {
+        Qt.callLater(() => {
+            if (SettingsKeyboard.active) {
+                SettingsKeyboard.refresh();
+            }
+        });
+    }
 
     spacing: 0
 
@@ -164,13 +197,18 @@ ColumnLayout {
     }
 
     DropdownMenuItem {
-        implicitHeight: 32
+        implicitHeight: 64
         showSeparator: false
 
         StyledText {
+            anchors.centerIn: undefined
+            anchors.fill: parent
+            anchors.margins: 10
+            horizontalAlignment: Text.AlignLeft
+            wrapMode: Text.WordWrap
             font.pixelSize: AppConstants.fontSize(13)
             color: AppConstants.mutedIconColor
-            text: ThemeMode.busy ? "Switching the desktop's theme…" : "Each theme has its own colours; the tabs switch the desktop's theme"
+            text: ThemeMode.busy ? "Switching the desktop's theme…" : "Theme to edit the colors for. Changing this value will change the current desktop theme."
         }
     }
 
@@ -193,6 +231,7 @@ ColumnLayout {
 
         ScrollBar.vertical: ScrollBar {
             id: colorListScrollBar
+            width: AppConstants.settingsScrollBarWidth
             policy: colorList.contentHeight > colorList.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
         }
 
@@ -225,6 +264,7 @@ ColumnLayout {
 
                             implicitHeight: 64
                             action: () => {
+                                colorSettingsPage.lastEditedKey = colorRow.modelData.key;
                                 colorSettingsPage.editedColor = colorRow.modelData;
                             }
 
@@ -321,7 +361,14 @@ ColumnLayout {
         colorKey: colorSettingsPage.editedColor?.key ?? ""
         label: colorSettingsPage.editedColor?.label ?? ""
         description: colorSettingsPage.editedColor?.description ?? ""
-        onBackRequested: colorSettingsPage.editedColor = null
-        onCloseRequested: colorSettingsPage.closeRequested()
+        onBackRequested: {
+            colorSettingsPage.editedColor = null;
+            Qt.callLater(() => {
+                colorSettingsPage.focusRowForKey(colorSettingsPage.lastEditedKey);
+                if (SettingsKeyboard.active) {
+                    SettingsKeyboard.refresh();
+                }
+            });
+        }
     }
 }

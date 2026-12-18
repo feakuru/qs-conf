@@ -8,9 +8,6 @@ import QtQuick.Layouts
 ColumnLayout {
     id: keyboardSettingsPage
 
-    // Escape in a text field.
-    signal closeRequested
-
     readonly property var whenOptions: [
         {
             value: "off",
@@ -68,6 +65,13 @@ ColumnLayout {
         }
         OskConfig.addAutoShowSkipWindowClass(value);
         classField.text = "";
+        if (SettingsKeyboard.labelsShown) {
+            Qt.callLater(() => {
+                if (SettingsKeyboard.active) {
+                    SettingsKeyboard.refresh();
+                }
+            });
+        }
     }
 
     spacing: 0
@@ -83,6 +87,7 @@ ColumnLayout {
 
         ScrollBar.vertical: ScrollBar {
             id: keyboardSettingsScrollBar
+            width: AppConstants.settingsScrollBarWidth
             policy: keyboardSettingsFlickable.contentHeight > keyboardSettingsFlickable.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
         }
 
@@ -265,9 +270,9 @@ ColumnLayout {
                         font.family: AppConstants.defaultFont
                         font.weight: AppConstants.fontWeight
                         placeholderText: "Window class, e.g. org.telegram.desktop"
+                        activeFocusOnTab: true
                         Keys.onReturnPressed: keyboardSettingsPage.addWindowClass()
                         Keys.onEnterPressed: keyboardSettingsPage.addWindowClass()
-                        Keys.onEscapePressed: keyboardSettingsPage.closeRequested()
                     }
 
                     WindowActionButton {

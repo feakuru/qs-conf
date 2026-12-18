@@ -15,8 +15,6 @@ ColumnLayout {
     property string description: ""
 
     signal backRequested
-    // Escape in the hex field.
-    signal closeRequested
 
     // The edited colour: hue 0-359, the rest 0-100. Kept here rather than
     // read back from the colour, which loses the hue of greys.
@@ -99,7 +97,16 @@ ColumnLayout {
         colorEditor.setFields(AppConstants[colorEditor.colorKey]);
     }
 
+    function focusInitial() {
+        backButton.forceActiveFocus(Qt.ShortcutFocusReason);
+    }
+
     onColorKeyChanged: colorEditor.load()
+    onVisibleChanged: {
+        if (visible) {
+            Qt.callLater(colorEditor.focusInitial);
+        }
+    }
 
     // The other theme has its own colours. Loaded once AppConstants has
     // switched to them.
@@ -118,6 +125,7 @@ ColumnLayout {
         spacing: 0
 
         IconMenuItem {
+            id: backButton
             Layout.fillWidth: false
             implicitWidth: 60
             implicitHeight: 64
@@ -183,9 +191,9 @@ ColumnLayout {
                 regularExpression: /#?[0-9a-fA-F]{0,8}/
             }
             text: colorEditor.editedColor.toString().toUpperCase()
+            activeFocusOnTab: true
             // Enter or leaving the field.
             onEditingFinished: colorEditor.applyHex(text)
-            Keys.onEscapePressed: colorEditor.closeRequested()
         }
     }
 
@@ -251,11 +259,7 @@ ColumnLayout {
                 width: 44
                 height: 44
                 color: modelData
-
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: colorEditor.applyPreset(parent.modelData)
-                }
+                action: () => colorEditor.applyPreset(modelData)
             }
         }
     }

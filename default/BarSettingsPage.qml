@@ -103,6 +103,7 @@ ColumnLayout {
 
         ScrollBar.vertical: ScrollBar {
             id: barSettingsScrollBar
+            width: AppConstants.settingsScrollBarWidth
             policy: barSettingsFlickable.contentHeight > barSettingsFlickable.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
         }
 

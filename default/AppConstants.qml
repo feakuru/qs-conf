@@ -30,6 +30,9 @@ Singleton {
     // Horizontal gap between the load bars on bar widgets and the widget's
     // edges, so they don't run into the separators.
     readonly property int loadBarInset: 4
+    // Width of the scrollbars in SettingsWindow's pages (easier to grab on
+    // touch screens).
+    readonly property int settingsScrollBarWidth: 20
     readonly property color indicatorOnColor: ShellSettings.colors.indicatorOnColor ?? (isDark ? "lightblue" : "steelblue")
     readonly property color indicatorOffColor: ShellSettings.colors.indicatorOffColor ?? (isDark ? "gray" : Qt.rgba(0.45, 0.45, 0.45, 1))
     readonly property color bluetoothColor: ShellSettings.colors.bluetoothColor ?? (isDark ? "#669DF6" : "#1A73E8")

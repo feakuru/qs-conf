@@ -1,15 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
 
-// SettingsWindow's "Theme" category: the theme mode applied when the shell
-// starts (see ShellSettings.defaultThemeMode and ThemeMode).
+// SettingsWindow's "Startup theme" category: the theme mode applied when the
+// shell starts (see ShellSettings.defaultThemeMode).
 ColumnLayout {
     id: themeSettingsPage
 
     function choose(mode: string): void {
+        // Only the startup theme; the current theme is changed in UI Colours.
         ShellSettings.setDefaultThemeMode(mode);
-        // Changes apply right away, so also switch the current theme.
-        ThemeMode.setMode(mode);
     }
 
     spacing: 0
@@ -51,7 +50,7 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             font.pixelSize: AppConstants.fontSize(13)
             color: AppConstants.mutedIconColor
-            text: "Applied when the shell starts, and right away when chosen here. Colours has the current theme's colours."
+            text: "The theme mode the desktop switches to when the shell starts."
         }
     }
 

@@ -9,8 +9,11 @@ DropdownMenuItem {
     property string text: ""
     property bool selected: false
 
+    // Fixed so sections with one- and two-line labels stay equal in height.
     implicitHeight: 52
     showSeparator: false
+    // Sections are switched with Alt+Up/Down (or the mouse), not Tab/key hints.
+    settingsKeyboardItem: false
 
     Rectangle {
         anchors.left: parent.left
