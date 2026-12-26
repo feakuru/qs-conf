@@ -6,7 +6,7 @@ This is my personal config for Quickshell. It includes a top bar and a bottom ba
 
 This list might not be exhaustive. I am running this over Arch with Gnome installed, so a lot of deps are already available by default.
 
-- [`qs-conf-daemon`](https://github.com/feakuru/qs-conf-daemon), installed and enabled as a systemd user service (see its README). It provides the system data (CPU, RAM, GPU, disk, network, VPN, keyboard state, brightness, Bluetooth rfkill) and the actions (theme, lock, screenshots, on-screen keyboard and its key sounds, running custom actions and their file chooser); its README also lists what it needs at runtime
+- [`qs-conf-daemon`](https://github.com/feakuru/qs-conf-daemon), installed and enabled as a systemd user service (see its README). It provides the system data (CPU, RAM, GPU, disk, network, VPN, keyboard state, brightness, Bluetooth rfkill) and the actions (theme, lock, screenshots, on-screen keyboard and its key sounds, running custom actions and their file chooser, network speed limits); its README also lists what it needs at runtime
 - `ydotoold` running, for the on-screen keyboard (started by the Hyprland config)
 - `nmcli`
 - `nethogs`, for per-process network usage in the network dropdown (see below)
@@ -25,6 +25,12 @@ sudo setcap "cap_net_admin,cap_net_raw,cap_dac_read_search,cap_sys_ptrace+pe" "$
 ```
 
 Check with `getcap "$(command -v nethogs)"`. Package upgrades replace the binary and drop the capabilities, so re-run `setcap` after `nethogs` updates (or add a pacman hook for it). Without them, the dropdown shows the error instead of the process list.
+
+### Network speed limits
+
+The network dropdown's "Speed limits" section limits an interface's download and upload speed (each on or off, with a rate from 64 KiB/s to 100 MiB/s). It lists the bar's device first, then other interfaces with limits and remembered ones; click one to edit it, or its × to remove its limits. "Remember" sets the limits again at login and when the interface comes back (e.g. a USB adapter). The earth icon on the bar is tinted while the bar's device is limited. A limit on a physical interface also limits VPN traffic through it.
+
+Changing limits needs `qs-conf-daemon`'s `qs-conf-daemon-netlimit` helper, installed with its capability and for a group you're in (see the daemon's README, "Installation"). Without it, the section shows why and lists the limits read-only. A direction already shaped by another program's qdisc is left alone.
 
 The GPU dropdown's process list needs no setup: it reads DRM fdinfo from `/proc` (AMD, Intel and other DRM drivers; only your own processes are visible) or uses NVML (the NVIDIA driver's `libnvidia-ml`) on NVIDIA.
 

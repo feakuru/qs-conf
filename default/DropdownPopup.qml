@@ -34,7 +34,10 @@ PopupWindow {
         adjustment: PopupAdjustment.SlideX | PopupAdjustment.ResizeY
     }
 
-    implicitWidth: activeMenu ? activeMenu.menuWidth : 1
+    // The menu's width, or wider if its rows ask for more (e.g. a
+    // UsageMenuItem with `fitsLabel`), but no wider than the screen.
+    readonly property real contentWidth: menuLoader.item ? menuLoader.item.implicitWidth + (dropdownMenuScrollBar.policy === ScrollBar.AlwaysOn ? dropdownMenuScrollBar.width : 0) : 0
+    implicitWidth: activeMenu ? Math.ceil(Math.min(Math.max(activeMenu.menuWidth, contentWidth), screen ? screen.width : Infinity)) : 1
     // Rounded up: windows have whole-pixel sizes, and rounding down would
     // make the content overflow by a fraction and show the scrollbar.
     implicitHeight: Math.max(1, Math.ceil(menuLoader.item ? menuLoader.item.implicitHeight : 0))

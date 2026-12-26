@@ -19,8 +19,22 @@ DropdownMenuItem {
     property color barColor: AppConstants.indicatorBarColor
     // Room to leave right of the value, e.g. for a button.
     property real valueRightMargin: 12
+    // Whether the row asks for room for its whole label and suffix (its
+    // implicitWidth, which widens the menu) instead of eliding the label.
+    property bool fitsLabel: false
+    // The widest valueText expected, so that such a row doesn't change its
+    // width (and the menu's) with every new value.
+    property string valueTextWidest: ""
 
     readonly property bool hasDetails: detailLabel !== "" || detailValueText !== ""
+
+    implicitWidth: fitsLabel ? 12 + usageLabelText.implicitWidth + usageLabelText.suffixSpace + 12 + Math.max(usageValueText.implicitWidth, widestValueMetrics.advanceWidth) + valueRightMargin : 0
+
+    TextMetrics {
+        id: widestValueMetrics
+        font: usageValueText.font
+        text: usageMenuItem.valueTextWidest
+    }
 
     Layout.preferredHeight: usageTextColumn.implicitHeight + 16
 

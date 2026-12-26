@@ -29,6 +29,77 @@ DropdownMenu {
     readonly property string processesError: netDetails ? netDetails.error : ""
     readonly property int topProcessCount: 5
 
+    // The daemon's `net.limits` topic: {available, error, interfaces: [{name,
+    // present, download, upload, download_text, upload_text, remembered,
+    // download_foreign, upload_foreign}]}. Subscribed all the time, not only
+    // while the menu is open, so that the icon can show that the bar's device
+    // is limited (the daemon re-reads it every 5 s and sends only changes).
+    readonly property var netLimits: Daemon.connected ? netLimitsTopic.latest : null
+    readonly property bool activeDeviceLimited: {
+        if (!netLimits || !netSpeed || netSpeed.device === "") {
+            return false;
+        }
+        let row = netLimits.interfaces.find(row => row.name === netSpeed.device);
+        return row !== undefined && (row.download !== null || row.upload !== null);
+    }
+    // What net.limit calls asked for that the topic doesn't show yet:
+    // interface name -> {download, upload, remembered}. The menu shows these
+    // instead, so its switches don't flick back meanwhile and a second change
+    // builds on the first.
+    property var requestedLimits: ({})
+    property int limitCallsPending: 0
+    property string limitError: ""
+
+    // Sets both directions (bytes/s, or null for no limit); `remember` keeps
+    // them across reboots and reconnects.
+    function setLimits(name, download, upload, remember) {
+        let limited = download !== null || upload !== null;
+        let requested = Object.assign({}, netIndicator.requestedLimits);
+        requested[name] = {
+            download: download,
+            upload: upload,
+            remembered: remember && limited
+        };
+        netIndicator.requestedLimits = requested;
+        netIndicator.limitError = "";
+        netIndicator.limitCallsPending++;
+        requestedLimitsTimer.stop();
+        Daemon.call("net.limit", {
+            interface: name,
+            download: download,
+            upload: upload,
+            remember: remember && limited
+        }, (result, error) => {
+            netIndicator.limitCallsPending--;
+            if (error !== undefined) {
+                netIndicator.limitError = `Couldn't change ${name}'s limits: ${error}`;
+                let remaining = Object.assign({}, netIndicator.requestedLimits);
+                delete remaining[name];
+                netIndicator.requestedLimits = remaining;
+            }
+            if (netIndicator.limitCallsPending === 0) {
+                requestedLimitsTimer.restart();
+            }
+        });
+    }
+
+    function forgetShownRequests(state) {
+        let remaining = {};
+        let shown = false;
+        for (let name in netIndicator.requestedLimits) {
+            let wanted = netIndicator.requestedLimits[name];
+            let row = state.interfaces.find(row => row.name === name);
+            if (row && row.download === wanted.download && row.upload === wanted.upload && row.remembered === wanted.remembered) {
+                shown = true;
+            } else {
+                remaining[name] = wanted;
+            }
+        }
+        if (shown) {
+            netIndicator.requestedLimits = remaining;
+        }
+    }
+
     // Null on machines without Wi-Fi, or until NetworkManager reports it.
     readonly property var wifiDevice: [...Networking.devices.values].find(device => device.type === DeviceType.Wifi) || null
     readonly property bool wifiAvailable: wifiDevice !== null
@@ -142,6 +213,18 @@ DropdownMenu {
     }
 
     Timer {
+        id: requestedLimitsTimer
+        // For calls the topic never shows: it only sends changes, and the
+        // limits may have been as asked already.
+        interval: 2000
+        onTriggered: {
+            if (netIndicator.limitCallsPending === 0) {
+                netIndicator.requestedLimits = {};
+            }
+        }
+    }
+
+    Timer {
         id: wifiRescanFeedbackTimer
         // Roughly how long a scan takes; nmcli returns before it finishes.
         interval: 4000
@@ -149,6 +232,8 @@ DropdownMenu {
     }
 
     toggleIconSource: Qt.resolvedUrl("assets/icons/fontawesome/solid/earth.svg")
+    // Tinted while the bar's device has a speed limit.
+    toggleIconColor: activeDeviceLimited ? AppConstants.indicatorOnColor : AppConstants.iconColor
     // Speeds left of the icon, like VpnIndicator.
     toggleLeadingText: `${txText} 🢁\n${rxText} 🡻`
     toggleLeadingTextWidest: "999.99 MiB/s 🢁"
@@ -185,6 +270,12 @@ DropdownMenu {
         active: netIndicator.menuVisible
     }
 
+    DaemonTopic {
+        id: netLimitsTopic
+        topic: "net.limits"
+        onData: state => netIndicator.forgetShownRequests(state)
+    }
+
     menuComponent: Component {
         ColumnLayout {
             spacing: 0
@@ -213,11 +304,15 @@ DropdownMenu {
                 model: netIndicator.interfaces.length
                 delegate: UsageMenuItem {
                     readonly property var interfaceInfo: netIndicator.interfaces[index] || null
-                    // Interface names can be long, and their end tells them apart.
+                    // Interface names can be long, and their end tells them
+                    // apart: the menu widens to fit them, and only elides
+                    // them if they don't fit on the screen.
                     labelElide: Text.ElideMiddle
+                    fitsLabel: true
                     label: interfaceInfo ? interfaceInfo.name : ""
                     labelSuffix: interfaceInfo && interfaceInfo.active ? "[active]" : ""
                     valueText: interfaceInfo ? interfaceInfo.value : ""
+                    valueTextWidest: "↑ 99.99 MiB/s · ↓ 99.99 MiB/s"
                 }
             }
             DropdownMenuHeader {
@@ -344,6 +439,14 @@ DropdownMenu {
                         forgetAction: () => modelData.forget()
                     }
                 }
+            }
+            NetLimitsSection {
+                limits: netIndicator.netLimits
+                requested: netIndicator.requestedLimits
+                activeDevice: netIndicator.netSpeed ? netIndicator.netSpeed.device : ""
+                errorText: netIndicator.limitError
+                onLimitRequested: (name, download, upload, remember) => netIndicator.setLimits(name, download, upload, remember)
+                onErrorDismissed: netIndicator.limitError = ""
             }
         }
     }
