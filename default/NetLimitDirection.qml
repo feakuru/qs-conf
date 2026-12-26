@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 
 // One direction of an interface's speed limit (NetLimitsSection): a switch
-// turning the limit on or off and, while on, a slider over preset rates.
+// turning the limit on or off and, while on, a slider in whole MiB/s with
+// buttons for steps of 1 and 5.
 // Changes are only reported through `rateRequested` (bytes/s, or null for no
 // limit): the switch's at once, the slider's when it's released or shortly
 // after the last step of its buttons or the wheel, since each change runs
@@ -23,41 +24,31 @@ ColumnLayout {
     // Shaped by someone else's qdisc: the daemon won't limit it.
     property bool foreign: false
     property bool available: true
-    // [{bytes, text}], ascending.
-    property var presets: []
-    // The preset that turning the limit on applies: 10 MiB/s at first, then
-    // the last one chosen.
-    property int chosenIndex: direction.nearestIndex(10 * 1048576)
+    // The MiB/s that turning the limit on applies: 10 at first, then the
+    // last one chosen.
+    property int chosenValue: 10
     // The slider's position not applied yet, or -1.
-    property int pendingIndex: -1
+    property int pendingValue: -1
 
     signal rateRequested(var rate)
 
+    readonly property int bytesPerUnit: 1048576
     readonly property bool limited: rate !== null
     readonly property bool changeable: available && !foreign
-
-    // The preset nearest to `rate` on a log scale, e.g. for a limit set
-    // elsewhere.
-    function nearestIndex(rate) {
-        let best = 0;
-        for (let i = 1; i < direction.presets.length; i++) {
-            if (Math.abs(Math.log(direction.presets[i].bytes / rate)) < Math.abs(Math.log(direction.presets[best].bytes / rate))) {
-                best = i;
-            }
-        }
-        return best;
-    }
+    // The limit in whole MiB/s, rounded down: one set elsewhere may lie
+    // between them, or outside the slider's range (0 is less than 1 MiB/s).
+    readonly property int rateValue: limited ? Math.floor(rate / bytesPerUnit) : chosenValue
 
     function dropPending() {
         applyTimer.stop();
-        direction.pendingIndex = -1;
+        direction.pendingValue = -1;
     }
 
     function applyPending() {
-        let index = direction.pendingIndex;
+        let value = direction.pendingValue;
         direction.dropPending();
-        if (index >= 0 && direction.limited && direction.presets[index].bytes !== direction.rate) {
-            direction.rateRequested(direction.presets[index].bytes);
+        if (value >= 0 && direction.limited && value * direction.bytesPerUnit !== direction.rate) {
+            direction.rateRequested(value * direction.bytesPerUnit);
         }
     }
 
@@ -74,10 +65,10 @@ ColumnLayout {
         toggle: () => {
             direction.dropPending();
             if (direction.limited) {
-                direction.chosenIndex = direction.nearestIndex(direction.rate);
+                direction.chosenValue = Math.min(Math.max(direction.rateValue, slider.from), slider.to);
                 direction.rateRequested(null);
             } else {
-                direction.rateRequested(direction.presets[direction.chosenIndex].bytes);
+                direction.rateRequested(direction.chosenValue * direction.bytesPerUnit);
             }
         }
     }
@@ -86,17 +77,17 @@ ColumnLayout {
         id: slider
         visible: direction.limited
         iconName: direction.iconName
-        from: 0
-        to: direction.presets.length - 1
+        from: 1
+        to: 100
         step: 1
-        value: direction.limited ? direction.nearestIndex(direction.rate) : direction.chosenIndex
+        largeStep: 5
+        value: direction.rateValue
         available: direction.changeable
-        // The daemon's text for the current limit (which may lie between
-        // presets), a preset's while another one is chosen.
-        text: slider.shownValue === slider.value && direction.rateText !== "" ? direction.rateText : (direction.presets[slider.shownValue]?.text ?? "")
+        // The daemon's text for a current limit that isn't in whole MiB/s.
+        text: slider.shownValue === slider.value && direction.limited && direction.rate % direction.bytesPerUnit !== 0 ? direction.rateText : `${slider.shownValue} MiB/s`
         onMoved: value => {
-            direction.chosenIndex = value;
-            direction.pendingIndex = value;
+            direction.chosenValue = value;
+            direction.pendingValue = value;
             if (!slider.dragging) {
                 applyTimer.restart();
             }

@@ -5,6 +5,8 @@ import QtQuick
 // clicking or dragging on the bar sets it directly. Every change is reported
 // through `moved`; the owner applies it and feeds the new level back into
 // `value`. While not `available`, it is faded and can't be changed.
+// With a `largeStep`, a second pair of buttons outside the first steps by
+// that, and all four show their step instead of an icon.
 DropdownMenuItem {
     id: sliderItem
 
@@ -13,6 +15,9 @@ DropdownMenuItem {
     property int from: 0
     property int to: 100
     property int step: 5
+    // 0 for no second pair of buttons.
+    property int largeStep: 0
+    readonly property bool hasLargeStep: largeStep > 0
     property string iconName: ""
     property string text: `${sliderItem.shownValue}%`
     property bool available: true
@@ -62,11 +67,27 @@ DropdownMenuItem {
     opacity: available ? 1 : 0.4
 
     WindowActionButton {
-        id: decreaseButton
+        id: largeDecreaseButton
+        visible: sliderItem.hasLargeStep
         anchors.left: parent.left
         anchors.leftMargin: 6
         anchors.verticalCenter: parent.verticalCenter
-        iconName: "minus"
+        text: `-${sliderItem.largeStep}`
+        settingsKeyboardItem: false
+        enabledAction: decreaseButton.enabledAction
+        action: sliderItem.hasLargeStep ? () => {
+            sliderItem.forceActiveFocus(Qt.MouseFocusReason);
+            sliderItem.setValue(sliderItem.shownValue - sliderItem.largeStep);
+        } : null
+    }
+
+    WindowActionButton {
+        id: decreaseButton
+        anchors.left: sliderItem.hasLargeStep ? largeDecreaseButton.right : parent.left
+        anchors.leftMargin: sliderItem.hasLargeStep ? 2 : 6
+        anchors.verticalCenter: parent.verticalCenter
+        iconName: sliderItem.hasLargeStep ? "" : "minus"
+        text: sliderItem.hasLargeStep ? `-${sliderItem.step}` : ""
         settingsKeyboardItem: false
         enabledAction: sliderItem.available && sliderItem.shownValue > sliderItem.from
         action: () => {
@@ -90,7 +111,8 @@ DropdownMenuItem {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: sliderItem.to > sliderItem.from ? parent.width * (sliderItem.shownValue - sliderItem.from) / (sliderItem.to - sliderItem.from) : 0
+            // The source's level may lie outside the range.
+            width: sliderItem.to > sliderItem.from ? parent.width * Math.min(Math.max((sliderItem.shownValue - sliderItem.from) / (sliderItem.to - sliderItem.from), 0), 1) : 0
             color: sliderItem.barColor
 
             Behavior on width {
@@ -142,16 +164,32 @@ DropdownMenuItem {
 
     WindowActionButton {
         id: increaseButton
-        anchors.right: parent.right
-        anchors.rightMargin: 6
+        anchors.right: sliderItem.hasLargeStep ? largeIncreaseButton.left : parent.right
+        anchors.rightMargin: sliderItem.hasLargeStep ? 2 : 6
         anchors.verticalCenter: parent.verticalCenter
-        iconName: "plus"
+        iconName: sliderItem.hasLargeStep ? "" : "plus"
+        text: sliderItem.hasLargeStep ? `+${sliderItem.step}` : ""
         settingsKeyboardItem: false
         enabledAction: sliderItem.available && sliderItem.shownValue < sliderItem.to
         action: () => {
             sliderItem.forceActiveFocus(Qt.MouseFocusReason);
             sliderItem.setValue(sliderItem.shownValue + sliderItem.step);
         }
+    }
+
+    WindowActionButton {
+        id: largeIncreaseButton
+        visible: sliderItem.hasLargeStep
+        anchors.right: parent.right
+        anchors.rightMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        text: `+${sliderItem.largeStep}`
+        settingsKeyboardItem: false
+        enabledAction: increaseButton.enabledAction
+        action: sliderItem.hasLargeStep ? () => {
+            sliderItem.forceActiveFocus(Qt.MouseFocusReason);
+            sliderItem.setValue(sliderItem.shownValue + sliderItem.largeStep);
+        } : null
     }
 
     WheelHandler {

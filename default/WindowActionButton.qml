@@ -5,6 +5,8 @@ Rectangle {
     id: windowActionButton
 
     property string iconName: ""
+    // Shown instead of an icon, e.g. "+5".
+    property string text: ""
     property bool highlighted: false
     property bool enabledAction: true
     property color activeIconColor: AppConstants.indicatorOnColor
@@ -63,6 +65,13 @@ Rectangle {
         iconHeight: 16
         source: windowActionButton.iconName === "" ? "" : Qt.resolvedUrl(`assets/icons/fontawesome/solid/${windowActionButton.iconName}.svg`)
         iconColor: windowActionButton.highlighted || windowActionButtonHover.hovered ? windowActionButton.activeIconColor : AppConstants.styledTextColor
+    }
+
+    StyledText {
+        visible: windowActionButton.text !== ""
+        font.pixelSize: AppConstants.fontSize(16)
+        color: windowActionButton.highlighted || windowActionButtonHover.hovered ? windowActionButton.activeIconColor : AppConstants.styledTextColor
+        text: windowActionButton.text
     }
 
     // A HoverHandler rather than MouseArea.hoverEnabled, so hover still

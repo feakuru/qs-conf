@@ -23,13 +23,6 @@ ColumnLayout {
     signal limitRequested(string name, var download, var upload, bool remember)
     signal errorDismissed
 
-    // The sliders' rates (bytes/s), roughly logarithmic, from 64 KiB/s to
-    // 100 MiB/s (the daemon accepts 8 KiB/s and more).
-    readonly property var presets: [64 * 1024, 256 * 1024, 512 * 1024, 1048576, 2 * 1048576, 5 * 1048576, 10 * 1048576, 25 * 1048576, 50 * 1048576, 100 * 1048576].map(bytes => ({
-                bytes: bytes,
-                text: section.formatRate(bytes)
-            }))
-
     // As the daemon writes network rates (`*_text`): KiB/s or more, at most
     // two integer digits, two decimals. Only for rates it hasn't sent yet.
     function formatRate(bytes) {
@@ -216,7 +209,6 @@ ColumnLayout {
             rateText: section.selectedRow?.download_text ?? ""
             foreign: section.selectedRow?.download_foreign ?? false
             available: section.selectedEditable
-            presets: section.presets
             onRateRequested: rate => {
                 let row = section.selectedRow;
                 section.limitRequested(row.name, rate, row.upload, row.remembered);
@@ -231,7 +223,6 @@ ColumnLayout {
             rateText: section.selectedRow?.upload_text ?? ""
             foreign: section.selectedRow?.upload_foreign ?? false
             available: section.selectedEditable
-            presets: section.presets
             onRateRequested: rate => {
                 let row = section.selectedRow;
                 section.limitRequested(row.name, row.download, rate, row.remembered);
