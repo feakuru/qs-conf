@@ -187,7 +187,7 @@ Item {
                     radius: 7
                     border.width: 1
                     border.color: modelData.activated ? AppConstants.accentColor : AppConstants.indicatorBorderColor
-                    color: modelData.activated ? AppConstants.accentColor : windowPill.toggleMouseAreaContainsMouse || windowPill.menuVisible ? AppConstants.focusedBgColor : "transparent"
+                    color: modelData.activated ? AppConstants.accentColor : windowPill.toggleMouseAreaHighlighted || windowPill.menuVisible ? AppConstants.focusedBgColor : "transparent"
 
                     leftPadding: 8
                     // Room for the close button on the right.
@@ -217,6 +217,7 @@ Item {
                         radius: windowPill.radius - windowPill.border.width
                         iconName: "xmark"
                         activeIconColor: AppConstants.dangerColor
+                        hoverTimesOut: true
                         action: () => {
                             windowPill.closeMenu();
                             WindowActions.closeWindow(windowPill.modelData);

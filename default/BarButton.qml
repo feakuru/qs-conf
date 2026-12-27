@@ -41,6 +41,7 @@ Rectangle {
     property alias toggleIconColor: toggleIcon.iconColor
     property real toggleIconSize: 28
     readonly property alias toggleMouseAreaContainsMouse: toggleMouseArea.containsMouse
+    readonly property alias toggleMouseAreaHighlighted: toggleMouseArea.highlighted
     property real horizontalPadding: 10
     // Per-side overrides, e.g. to make up for glyphs with uneven side bearings.
     property real leftPadding: horizontalPadding
@@ -53,7 +54,7 @@ Rectangle {
 
     implicitWidth: contentImplicitWidth + (balanceReservedWidth ? unusedReservedWidth : 0)
     Layout.fillHeight: true
-    color: toggleMouseArea.containsMouse ? AppConstants.focusedBgColor : "transparent"
+    color: toggleMouseArea.highlighted ? AppConstants.focusedBgColor : "transparent"
 
     RowLayout {
         id: toggleContent
@@ -97,11 +98,10 @@ Rectangle {
         text: barButton.toggleLeadingTextWidest
     }
 
-    MouseArea {
+    BarMouseArea {
         id: toggleMouseArea
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        hoverEnabled: true
         onPressed: mouse => barButton.pressed(mouse)
         onReleased: mouse => barButton.released(mouse)
         onClicked: mouse => barButton.clicked(mouse)

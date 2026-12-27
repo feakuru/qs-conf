@@ -4,7 +4,7 @@ import Quickshell.Hyprland
 
 Rectangle {
     id: kbLayoutIndicatorContainer
-    color: kbLayoutMouseArea.containsMouse ? AppConstants.focusedBgColor : "transparent"
+    color: kbLayoutMouseArea.highlighted ? AppConstants.focusedBgColor : "transparent"
     implicitWidth: kbLayoutRow.implicitWidth + 20
     Layout.fillHeight: true
     // The daemon's `kb` topic: {layouts, index, caps, num}, from Hyprland's
@@ -62,10 +62,9 @@ Rectangle {
         }
     }
 
-    MouseArea {
+    BarMouseArea {
         id: kbLayoutMouseArea
         anchors.fill: parent
-        hoverEnabled: true
         onClicked: mouseEvent => {
             Daemon.call("kb.next_layout", undefined, (result, error) => {
                 if (error !== undefined) {

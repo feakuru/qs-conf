@@ -10,6 +10,10 @@ Rectangle {
     property bool highlighted: false
     property bool enabledAction: true
     property color activeIconColor: AppConstants.indicatorOnColor
+    // For buttons on a bar: the hover colours go away while the mouse is idle
+    // (see HoverTimeout).
+    property bool hoverTimesOut: false
+    readonly property bool hoverShown: hoverTimesOut ? hoverTimeout.highlighted : windowActionButtonHover.hovered
     // null for buttons that do nothing; they are skipped by keyboard
     // navigation and don't take clicks.
     property var action: null
@@ -55,8 +59,8 @@ Rectangle {
 
     radius: 5
     border.width: 1
-    border.color: windowActionButtonHover.hovered && windowActionButton.enabledAction ? AppConstants.indicatorBorderColor : "transparent"
-    color: windowActionButtonHover.hovered && windowActionButton.enabledAction ? AppConstants.focusedBgColor : "transparent"
+    border.color: windowActionButton.hoverShown && windowActionButton.enabledAction ? AppConstants.indicatorBorderColor : "transparent"
+    color: windowActionButton.hoverShown && windowActionButton.enabledAction ? AppConstants.focusedBgColor : "transparent"
     opacity: windowActionButton.enabledAction ? 1.0 : 0.3
 
     RecoloredIcon {
@@ -64,13 +68,13 @@ Rectangle {
         iconWidth: 16
         iconHeight: 16
         source: windowActionButton.iconName === "" ? "" : Qt.resolvedUrl(`assets/icons/fontawesome/solid/${windowActionButton.iconName}.svg`)
-        iconColor: windowActionButton.highlighted || windowActionButtonHover.hovered ? windowActionButton.activeIconColor : AppConstants.styledTextColor
+        iconColor: windowActionButton.highlighted || windowActionButton.hoverShown ? windowActionButton.activeIconColor : AppConstants.styledTextColor
     }
 
     StyledText {
         visible: windowActionButton.text !== ""
         font.pixelSize: AppConstants.fontSize(16)
-        color: windowActionButton.highlighted || windowActionButtonHover.hovered ? windowActionButton.activeIconColor : AppConstants.styledTextColor
+        color: windowActionButton.highlighted || windowActionButton.hoverShown ? windowActionButton.activeIconColor : AppConstants.styledTextColor
         text: windowActionButton.text
     }
 
@@ -80,6 +84,16 @@ Rectangle {
     HoverHandler {
         id: windowActionButtonHover
         cursorShape: windowActionButton.enabledAction ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onPointChanged: {
+            if (windowActionButton.hoverTimesOut) {
+                hoverTimeout.notePosition(point.scenePosition);
+            }
+        }
+    }
+
+    HoverTimeout {
+        id: hoverTimeout
+        hovered: windowActionButton.hoverTimesOut && windowActionButtonHover.hovered
     }
 
     MouseArea {

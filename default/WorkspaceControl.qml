@@ -135,7 +135,7 @@ Item {
                     Layout.margins: wsControlContainer.pillMargin
                     border.width: 3
                     border.color: AppConstants.accentColor
-                    color: modelData.focused ? AppConstants.accentColor : wsMouseArea.containsMouse ? AppConstants.focusedBgColor : "transparent"
+                    color: modelData.focused ? AppConstants.accentColor : wsMouseArea.highlighted ? AppConstants.focusedBgColor : "transparent"
                     radius: 7
 
                     function layOutContent() {
@@ -172,10 +172,9 @@ Item {
                         }
                     }
 
-                    MouseArea {
+                    BarMouseArea {
                         id: wsMouseArea
                         anchors.fill: parent
-                        hoverEnabled: true
                         onClicked: {
                             Hyprland.dispatch(`hl.dsp.focus({ workspace = "${modelData.id}" })`);
                         }
@@ -194,7 +193,7 @@ Item {
         implicitHeight: 26
         border.width: 3
         border.color: AppConstants.accentColor
-        color: addWsMouseArea.containsMouse ? AppConstants.focusedBgColor : "transparent"
+        color: addWsMouseArea.highlighted ? AppConstants.focusedBgColor : "transparent"
         radius: 9
 
         StyledText {
@@ -202,10 +201,9 @@ Item {
             text: "+"
         }
 
-        MouseArea {
+        BarMouseArea {
             id: addWsMouseArea
             anchors.fill: parent
-            hoverEnabled: true
             onClicked: {
                 Hyprland.dispatch("hl.dsp.focus({ workspace = \"emptyn\" })");
             }

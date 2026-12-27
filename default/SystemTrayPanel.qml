@@ -35,7 +35,7 @@ Item {
                     // do, so they get more padding to look as spaced out.
                     implicitWidth: trayIcon.width + 24
                     Layout.fillHeight: true
-                    color: iconMouseArea.containsMouse ? AppConstants.focusedBgColor : "transparent"
+                    color: iconMouseArea.highlighted ? AppConstants.focusedBgColor : "transparent"
 
                     IconImage {
                         id: trayIcon
@@ -46,10 +46,9 @@ Item {
                         mipmap: true
                     }
 
-                    MouseArea {
+                    BarMouseArea {
                         id: iconMouseArea
                         acceptedButtons: Qt.AllButtons
-                        hoverEnabled: true
                         anchors.fill: parent
                         onClicked: clickEvent => {
                             if (!trayItem.modelData.hasMenu) {
@@ -63,7 +62,10 @@ Item {
                         onDoubleClicked: clickEvent => {
                             trayItem.modelData.secondaryActivate();
                         }
-                        onWheel: wheelEvent => trayItem.modelData.scroll(wheelEvent.angleDelta.y, wheelEvent.angleDelta.x)
+                        onWheel: wheelEvent => {
+                            iconMouseArea.noteActivity();
+                            trayItem.modelData.scroll(wheelEvent.angleDelta.y, wheelEvent.angleDelta.x);
+                        }
                     }
                 }
             }
